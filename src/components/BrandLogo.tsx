@@ -1,47 +1,59 @@
 import React from "react";
+import type { CarBrand } from "@/data/cars";
 
 interface BrandLogoProps {
   className?: string;
-  size?: number;
-  inverted?: boolean;
+  height?: number;
+  withFrame?: boolean;
 }
 
+/**
+ * Renders the finalized uploaded BIG TRAVEL BAZAR / BTB cabs logo.
+ * Uses a matching #101722 dark-navy badge frame on light backgrounds so the
+ * logo glow and edges blend seamlessly without any harsh box cutoff.
+ */
 export function BrandLogo({
   className = "",
-  size = 24,
-  inverted = false,
+  height = 38,
+  withFrame = true,
 }: BrandLogoProps) {
-  const fill = inverted ? "#FFFFFF" : "#0A0A0C";
-  const cut = inverted ? "#0A0A0C" : "#FFFFFF";
+  const imgStyle = { height: `${height}px`, width: "auto" };
+
+  if (!withFrame) {
+    return (
+      <img
+        src="/images/btb-logo-dark.jpg"
+        alt="BIG TRAVEL BAZAR logo"
+        style={imgStyle}
+        className={`block object-contain select-none ${className}`}
+      />
+    );
+  }
 
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 32 32"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
+    <span
+      className={`inline-flex items-center justify-center rounded-xl bg-[#101722] px-2.5 py-1 shadow-[0_6px_18px_rgba(16,23,34,0.16)] ring-1 ring-white/10 ${className}`}
     >
-      <circle cx="16" cy="16" r="14" fill={fill} />
-      <path
-        d="M16 7.5C11.3056 7.5 7.5 11.3056 7.5 16C7.5 20.6944 11.3056 24.5 16 24.5C18.88 24.5 21.425 23.0675 22.962 20.875L19.05 18.425C18.31 19.38 17.22 20 16 20C13.7909 20 12 18.2091 12 16C12 13.7909 13.7909 12 16 12C17.22 12 18.31 12.62 19.05 13.575L22.962 11.125C21.425 8.9325 18.88 7.5 16 7.5Z"
-        fill={cut}
+      <img
+        src="/images/btb-logo-dark.jpg"
+        alt="BIG TRAVEL BAZAR logo"
+        style={imgStyle}
+        className="block object-contain select-none rounded-md"
       />
-      <rect x="18" y="14.2" width="12" height="3.6" rx="1.8" fill={cut} />
-    </svg>
+    </span>
   );
 }
 
-/** Crisp minimal monochrome SVG marks for Indian rental brands in the hero carousel */
+/** Crisp minimal brand badges for fleet makes in the hero carousel */
 export function MakeMark({
   brand,
   active = false,
 }: {
-  brand: "Maruti Suzuki" | "Toyota" | "Kia";
+  brand: CarBrand;
   active?: boolean;
 }) {
+  const tone = active ? "text-[#087FE5]" : "text-[#7C8999]";
+
   if (brand === "Maruti Suzuki") {
     return (
       <svg
@@ -50,7 +62,7 @@ export function MakeMark({
         viewBox="0 0 36 36"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className={active ? "text-[#1A4B9C]" : "text-[#8C8C93]"}
+        className={tone}
         aria-hidden="true"
       >
         <path
@@ -69,7 +81,7 @@ export function MakeMark({
         viewBox="0 0 42 30"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className={active ? "text-[#B81D24]" : "text-[#8C8C93]"}
+        className={tone}
         aria-hidden="true"
       >
         <ellipse
@@ -100,25 +112,85 @@ export function MakeMark({
     );
   }
 
+  if (brand === "Kia") {
+    return (
+      <svg
+        width="32"
+        height="18"
+        viewBox="0 0 48 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className={tone}
+        aria-hidden="true"
+      >
+        <path
+          d="M5 18V6H9V11.2L15.4 6H20.6L13.2 12L21 18H15.6L9 12.8V18H5Z"
+          fill="currentColor"
+        />
+        <path d="M23.5 18V6H27.5V18H23.5Z" fill="currentColor" />
+        <path
+          d="M31.5 18L37 6H41L46.5 18H42.3L41.2 15.3H36.8L35.7 18H31.5ZM37.9 12.3H40.1L39 9.5L37.9 12.3Z"
+          fill="currentColor"
+        />
+      </svg>
+    );
+  }
+
+  if (brand === "Hyundai") {
+    return (
+      <svg
+        width="32"
+        height="22"
+        viewBox="0 0 44 28"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className={tone}
+        aria-hidden="true"
+      >
+        <ellipse
+          cx="22"
+          cy="14"
+          rx="19"
+          ry="11"
+          stroke="currentColor"
+          strokeWidth="2.4"
+        />
+        <path
+          d="M15 21L18.5 7M29 7L25.5 21M16.8 14.2C20.2 13.6 23.8 13.6 27.2 13.8"
+          stroke="currentColor"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+
+  if (brand === "Mahindra") {
+    return (
+      <span
+        className={`text-[10.5px] font-extrabold tracking-[0.06em] uppercase ${tone}`}
+      >
+        M&amp;M
+      </span>
+    );
+  }
+
+  if (brand === "Tata") {
+    return (
+      <span
+        className={`text-[11px] font-extrabold tracking-[0.08em] uppercase ${tone}`}
+      >
+        TATA
+      </span>
+    );
+  }
+
+  // Force (Tempo Traveller)
   return (
-    <svg
-      width="32"
-      height="18"
-      viewBox="0 0 48 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={active ? "text-[#0A0A0C]" : "text-[#8C8C93]"}
-      aria-hidden="true"
+    <span
+      className={`text-[9.5px] font-extrabold tracking-[0.08em] uppercase ${tone}`}
     >
-      <path
-        d="M5 18V6H9V11.2L15.4 6H20.6L13.2 12L21 18H15.6L9 12.8V18H5Z"
-        fill="currentColor"
-      />
-      <path d="M23.5 18V6H27.5V18H23.5Z" fill="currentColor" />
-      <path
-        d="M31.5 18L37 6H41L46.5 18H42.3L41.2 15.3H36.8L35.7 18H31.5ZM37.9 12.3H40.1L39 9.5L37.9 12.3Z"
-        fill="currentColor"
-      />
-    </svg>
+      FORCE
+    </span>
   );
 }

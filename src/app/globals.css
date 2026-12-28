@@ -1,28 +1,37 @@
 @import "tailwindcss";
 
 :root {
+  --brand-primary: #087fe5;
+  --brand-secondary: #00b9f2;
+  --brand-accent: #f5a000;
+  --brand-navy: #101722;
   --surface-primary: #ffffff;
-  --surface-subtle: #f5f5f7;
-  --ink-primary: #0a0a0c;
-  --ink-secondary: #68686f;
-  --ink-muted: #98989f;
-  --border-soft: #eaeaea;
+  --surface-subtle: #f4f7fa;
+  --ink-primary: #101722;
+  --ink-secondary: #526071;
+  --ink-muted: #7c8999;
+  --border-soft: #e2e8f0;
 }
 
 @theme inline {
   --color-background: var(--surface-primary);
   --color-foreground: var(--ink-primary);
+  --color-brand-blue: var(--brand-primary);
+  --color-brand-cyan: var(--brand-secondary);
+  --color-brand-orange: var(--brand-accent);
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-light: var(--surface-subtle);
   --font-sans: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
 html {
   background-color: #ffffff;
-  color: #0a0a0c;
+  color: #101722;
 }
 
 body {
   background-color: #ffffff;
-  color: #0a0a0c;
+  color: #101722;
   font-family: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
@@ -32,8 +41,17 @@ body {
 
 /* Soft orbital radar background texture */
 .orbital-dot-grid {
-  background-image: radial-gradient(rgba(10, 10, 12, 0.08) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(8, 127, 229, 0.14) 1px, transparent 1px);
   background-size: 28px 28px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

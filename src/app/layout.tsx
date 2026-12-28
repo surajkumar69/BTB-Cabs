@@ -11,9 +11,9 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Unique — Premium Car Rental in India",
+  title: "BIG TRAVEL BAZAR — Flight, Hotel, Tour, Cab Booking & Passport Assistance in Patna",
   description:
-    "Rent reliable, comfortable Indian-market cars including Maruti Suzuki Baleno, Swift Dzire, Swift, Ertiga, Brezza, Kia Carens, Toyota Innova Crysta, Hycross, Rumion, and Etios.",
+    "Explore the world with BIG TRAVEL BAZAR, Patna. Book flights, hotels, customized tour packages, passport assistance (7764882666), and reliable cabs including Innova Hycross, Crysta, Fortuner, Tempo Traveller & more (9693136600).",
 };
 
 export default function RootLayout({
@@ -26,7 +26,7 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakartaSans.variable} antialiased`}
     >
-      <body className="min-h-screen bg-[#FFFFFF] text-[#0A0A0C] font-sans overflow-x-hidden selection:bg-[#0A0A0C] selection:text-white">
+      <body className="min-h-screen bg-[#FFFFFF] text-[#101722] font-sans overflow-x-hidden selection:bg-[#087FE5] selection:text-white">
         <SmoothScrollProvider>{children}</SmoothScrollProvider>
       </body>
     </html>

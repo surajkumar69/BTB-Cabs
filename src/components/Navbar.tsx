@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, Smartphone, X } from "lucide-react";
+import { Menu, MessageCircle, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { BUSINESS_INFO } from "@/data/cars";
 import { BrandLogo } from "./BrandLogo";
 
 interface NavbarProps {
@@ -12,10 +13,10 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
-  { label: "About Us", href: "/#app" },
-  { label: "Cars", href: "/#fleet" },
-  { label: "Features", href: "/#features" },
-  { label: "Help", href: "/#footer" },
+  { label: "Services", href: "/#services" },
+  { label: "Fleet", href: "/#fleet" },
+  { label: "Why Us", href: "/#features" },
+  { label: "Contact", href: "/#footer" },
 ];
 
 export function Navbar({ onOpenBooking, minimalBack = false }: NavbarProps) {
@@ -34,7 +35,7 @@ export function Navbar({ onOpenBooking, minimalBack = false }: NavbarProps) {
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
-            ? "bg-white/88 backdrop-blur-xl border-b border-[#EAEAEA]/80 shadow-[0_1px_18px_rgba(0,0,0,0.03)]"
+            ? "bg-white/92 backdrop-blur-xl border-b border-[#E2E8F0]/90 shadow-[0_1px_18px_rgba(16,23,34,0.06)]"
             : "bg-transparent"
         }`}
       >
@@ -42,10 +43,13 @@ export function Navbar({ onOpenBooking, minimalBack = false }: NavbarProps) {
           {/* Left: Brand mark */}
           <Link
             href="/"
-            className="flex items-center gap-2.5 text-[18px] font-bold tracking-[-0.03em] text-[#0A0A0C] transition-opacity hover:opacity-80"
+            className="flex items-center gap-3 text-[16px] sm:text-[17px] font-extrabold tracking-[-0.025em] text-[#101722] transition-opacity hover:opacity-85"
           >
-            <BrandLogo size={24} />
-            <span>Unique</span>
+            <BrandLogo height={30} />
+            <span className="hidden sm:inline leading-none">
+              <span className="text-[#087FE5]">BIG TRAVEL</span>{" "}
+              <span className="text-[#F5A000]">BAZAR</span>
+            </span>
           </Link>
 
           {/* Right: Links + Primary Action */}
@@ -55,7 +59,7 @@ export function Navbar({ onOpenBooking, minimalBack = false }: NavbarProps) {
                 <Link
                   key={item.label}
                   href={item.href}
-                  className="text-[13.5px] font-medium text-[#2A2A2E] transition-colors hover:text-[#0A0A0C] relative py-1 after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:w-0 after:bg-[#0A0A0C] after:transition-all hover:after:w-full"
+                  className="text-[13.5px] font-semibold text-[#101722]/80 transition-colors hover:text-[#087FE5] relative py-1 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-[#087FE5] after:transition-all hover:after:w-full"
                 >
                   {item.label}
                 </Link>
@@ -65,7 +69,7 @@ export function Navbar({ onOpenBooking, minimalBack = false }: NavbarProps) {
             {minimalBack ? (
               <Link
                 href="/#fleet"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0A0A0C] px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_8px_20px_rgba(10,10,12,0.14)] transition-all hover:bg-[#1E1E22] hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#F5A000] px-5 py-2.5 text-[13px] font-bold text-[#101722] shadow-[0_8px_20px_rgba(245,160,0,0.28)] transition-all hover:bg-[#e09200] hover:-translate-y-0.5"
               >
                 Explore Fleet
               </Link>
@@ -73,10 +77,10 @@ export function Navbar({ onOpenBooking, minimalBack = false }: NavbarProps) {
               <button
                 type="button"
                 onClick={onOpenBooking}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#0A0A0C] px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_8px_20px_rgba(10,10,12,0.14)] transition-all hover:bg-[#1E1E22] hover:-translate-y-0.5 active:translate-y-0"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#F5A000] px-5 py-2.5 text-[13px] font-bold text-[#101722] shadow-[0_8px_20px_rgba(245,160,0,0.28)] transition-all hover:bg-[#e09200] hover:-translate-y-0.5 active:translate-y-0"
               >
-                <Smartphone className="h-3.5 w-3.5" strokeWidth={2.2} />
-                <span>Book a Car</span>
+                <MessageCircle className="h-3.5 w-3.5" strokeWidth={2.4} />
+                <span>Book Now</span>
               </button>
             )}
           </div>
@@ -86,7 +90,7 @@ export function Navbar({ onOpenBooking, minimalBack = false }: NavbarProps) {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className="inline-flex md:hidden h-10 w-10 items-center justify-center rounded-xl border border-[#EAEAEA] bg-white/90 text-[#0A0A0C]"
+            className="inline-flex md:hidden h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white/95 text-[#101722]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -101,7 +105,7 @@ export function Navbar({ onOpenBooking, minimalBack = false }: NavbarProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className="fixed inset-x-0 top-[76px] z-40 border-b border-[#EAEAEA] bg-white/98 backdrop-blur-xl px-6 py-6 shadow-xl md:hidden"
+            className="fixed inset-x-0 top-[76px] z-40 border-b border-[#E2E8F0] bg-white/98 backdrop-blur-xl px-6 py-6 shadow-xl md:hidden"
           >
             <nav className="flex flex-col gap-4">
               {NAV_LINKS.map((item) => (
@@ -109,11 +113,15 @@ export function Navbar({ onOpenBooking, minimalBack = false }: NavbarProps) {
                   key={item.label}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="text-[16px] font-medium text-[#0A0A0C] py-1.5"
+                  className="text-[16px] font-semibold text-[#101722] hover:text-[#087FE5] py-1.5"
                 >
                   {item.label}
                 </Link>
               ))}
+              <div className="pt-2 border-t border-[#E2E8F0] flex flex-col gap-2 text-[13px] text-[#526071]">
+                <span>Flight &amp; Tour: {BUSINESS_INFO.flightTourPhone}</span>
+                <span>Cab Booking: {BUSINESS_INFO.cabPhone}</span>
+              </div>
               {onOpenBooking ? (
                 <button
                   type="button"
@@ -121,16 +129,16 @@ export function Navbar({ onOpenBooking, minimalBack = false }: NavbarProps) {
                     setMobileOpen(false);
                     onOpenBooking();
                   }}
-                  className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0A0A0C] px-5 py-3.5 text-[14px] font-semibold text-white"
+                  className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#F5A000] px-5 py-3.5 text-[14px] font-bold text-[#101722]"
                 >
-                  <Smartphone className="h-4 w-4" />
-                  <span>Book a Car</span>
+                  <MessageCircle className="h-4 w-4" />
+                  <span>Book Now</span>
                 </button>
               ) : (
                 <Link
                   href="/#fleet"
                   onClick={() => setMobileOpen(false)}
-                  className="mt-2 inline-flex items-center justify-center rounded-xl bg-[#0A0A0C] px-5 py-3.5 text-[14px] font-semibold text-white"
+                  className="mt-1 inline-flex items-center justify-center rounded-xl bg-[#F5A000] px-5 py-3.5 text-[14px] font-bold text-[#101722]"
                 >
                   Explore Fleet
                 </Link>

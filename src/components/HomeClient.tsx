@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import type { RentalCar } from "@/data/cars";
+import type { RentalCar, TravelServiceId } from "@/data/cars";
 import { Navbar } from "./Navbar";
 import { HeroSection } from "./HeroSection";
 import { ModernAppSection } from "./ModernAppSection";
@@ -14,22 +14,25 @@ import { BookingModal } from "./BookingModal";
 export function HomeClient() {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [bookingCar, setBookingCar] = useState<RentalCar | undefined>(undefined);
+  const [bookingService, setBookingService] =
+    useState<TravelServiceId>("cab-booking");
 
-  const openBooking = (car?: RentalCar) => {
+  const openBooking = (service: TravelServiceId = "cab-booking", car?: RentalCar) => {
+    setBookingService(service);
     setBookingCar(car);
     setBookingOpen(true);
   };
 
   return (
     <div className="min-h-screen bg-[#FFFFFF]">
-      <Navbar onOpenBooking={() => openBooking()} />
+      <Navbar onOpenBooking={() => openBooking("cab-booking")} />
 
       <main>
         <HeroSection />
-        <ModernAppSection onOpenBooking={() => openBooking()} />
+        <ModernAppSection onOpenBooking={(svc) => openBooking(svc ?? "flight-booking")} />
         <FleetSection />
         <FeaturesSection />
-        <CTASection onOpenBooking={() => openBooking()} />
+        <CTASection onOpenBooking={() => openBooking("flight-booking")} />
       </main>
 
       <Footer />
@@ -38,6 +41,7 @@ export function HomeClient() {
         isOpen={bookingOpen}
         onClose={() => setBookingOpen(false)}
         initialCar={bookingCar}
+        initialService={bookingService}
       />
     </div>
   );

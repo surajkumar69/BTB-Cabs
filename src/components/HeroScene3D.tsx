@@ -38,19 +38,14 @@ const HERO_FRAG = `
 
   void main() {
     vec4 tex = texture2D(uMap, vUv);
-    // Crisp photographic contrast so tires & metallic reflections stay deep & rich
-    // while keeping pure-white studio edges solidly (1.0, 1.0, 1.0)
     vec3 col = clamp((tex.rgb - 0.015) * 1.045, 0.0, 1.0);
     float bodyMask = 1.0 - smoothstep(0.86, 0.985, dot(col, vec3(0.333)));
-    // Subtle contrast curve on car body only (preserves pure white studio border)
     vec3 richBody = pow(col, vec3(1.16));
     col = mix(col, richBody, bodyMask);
 
-    // Subtle metallic sheen sweep moving across bodywork with pointer / orbit
     float band = smoothstep(0.22, 0.0, abs(vUv.x - uSheenX));
     col = clamp(col + band * uSheenStrength * bodyMask * vec3(0.95, 0.98, 1.0), 0.0, 1.0);
 
-    // Smooth edge feathering so multiply blend dissolves invisibly on white canvas
     float feather = smoothstep(0.0, 0.05, vUv.x) * smoothstep(1.0, 0.95, vUv.x)
                   * smoothstep(0.0, 0.06, vUv.y) * smoothstep(1.0, 0.94, vUv.y);
     vec3 finalRgb = mix(vec3(1.0), col, feather * uOpacity);
@@ -74,9 +69,9 @@ function useSoftShadowTexture() {
         size / 2,
         size * 0.48
       );
-      grad.addColorStop(0, "rgba(10, 10, 12, 0.24)");
-      grad.addColorStop(0.45, "rgba(10, 10, 12, 0.11)");
-      grad.addColorStop(1, "rgba(10, 10, 12, 0)");
+      grad.addColorStop(0, "rgba(16, 23, 34, 0.24)");
+      grad.addColorStop(0.45, "rgba(16, 23, 34, 0.11)");
+      grad.addColorStop(1, "rgba(16, 23, 34, 0)");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, size, size);
     }
@@ -85,6 +80,24 @@ function useSoftShadowTexture() {
     return tex;
   }, []);
 }
+
+const ROUNDED_CARD_FRAG = `
+  uniform sampler2D uMap;
+  uniform float uRadius;
+  uniform float uAspect;
+  varying vec2 vUv;
+
+  void main() {
+    vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
+    vec2 b = vec2(uAspect * 0.5, 0.5) - uRadius;
+    vec2 d = abs(p) - b;
+    float dist = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - uRadius;
+    float alpha = 1.0 - smoothstep(-0.004, 0.004, dist);
+    if (alpha < 0.01) discard;
+    vec4 tex = texture2D(uMap, vUv);
+    gl_FragColor = vec4(tex.rgb, alpha);
+  }
+`;
 
 function VehicleStageMesh({
   imageUrl,
@@ -123,14 +136,12 @@ function VehicleStageMesh({
     const py = pointer.current.y;
     const sp = scrollProgress.current;
 
-    // Smooth suspension drive-in progress (0 -> 1)
     enterRef.current = Math.min(1, enterRef.current + dt * 1.15);
     const eased = 1 - Math.pow(1 - enterRef.current, 4);
     const driveOffsetX = (1 - eased) * 2.8;
     const suspensionPitch = (1 - eased) * -0.045;
 
     if (groupRef.current) {
-      // Exact right-bleeding proportion matching reference frame 00:00
       const baseX = isCutout ? 0.42 : 0.9;
       const baseY = isCutout ? -0.22 : 0.02;
 
@@ -150,7 +161,6 @@ function VehicleStageMesh({
         0.08
       );
 
-      // True 3D camera-relative rotation with drag orbit + pointer tilt
       groupRef.current.rotation.y = THREE.MathUtils.lerp(
         groupRef.current.rotation.y,
         dragYaw.current + px * 0.19 - sp * 0.28,
@@ -184,9 +194,23 @@ function VehicleStageMesh({
   if (!isCutout) {
     return (
       <group ref={groupRef} renderOrder={4}>
-        <mesh ref={meshRef} position={[0.1, 0.0, 0.1]}>
-          <planeGeometry args={[5.1, 3.15, 32, 1]} />
-          <meshBasicMaterial map={texture} toneMapped={false} />
+        {/* Soft ambient shadow behind floating 3D showroom card */}
+        <mesh position={[0.18, -1.62, -0.15]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2}>
+          <planeGeometry args={[5.4, 1.9]} />
+          <meshBasicMaterial map={shadowTexture} transparent depthWrite={false} opacity={0.85} />
+        </mesh>
+        <mesh ref={meshRef} position={[0.1, 0.0, 0.1]} renderOrder={5}>
+          <planeGeometry args={[4.85, 2.73, 32, 1]} />
+          <shaderMaterial
+            uniforms={{
+              uMap: { value: texture },
+              uRadius: { value: 0.065 },
+              uAspect: { value: 4.85 / 2.73 },
+            }}
+            vertexShader={HERO_VERT}
+            fragmentShader={ROUNDED_CARD_FRAG}
+            transparent
+          />
         </mesh>
       </group>
     );
@@ -194,7 +218,6 @@ function VehicleStageMesh({
 
   return (
     <group ref={groupRef} renderOrder={4}>
-      {/* Soft feathered oval contact shadow directly beneath the tires */}
       <mesh
         ref={shadowRef}
         position={[0.78, -1.03, -0.05]}
@@ -205,7 +228,6 @@ function VehicleStageMesh({
         <meshBasicMaterial map={shadowTexture} transparent depthWrite={false} opacity={0.9} />
       </mesh>
 
-      {/* Photorealistic Indian-market vehicle integrated directly into WebGL 3D scene */}
       <mesh
         ref={meshRef}
         scale={[1.08, 1.08, 1]}
@@ -323,7 +345,7 @@ function ShowroomEnvironment({
       const s = 0.65 + cycle * 2.4;
       pulseRef.current.scale.set(s, s, 1);
       const mat = pulseRef.current.material as THREE.MeshBasicMaterial;
-      mat.opacity = (1 - cycle) * 0.14;
+      mat.opacity = (1 - cycle) * 0.28;
     }
 
     if (markerRef.current) {
@@ -340,29 +362,29 @@ function ShowroomEnvironment({
 
   return (
     <group ref={rigRef} renderOrder={1}>
-      {/* Concentric thin orbital radar rings */}
+      {/* Concentric thin orbital radar rings in finalized brand colours */}
       <mesh ref={ringARef} position={[0.65, 1.0, -1.4]}>
         <ringGeometry args={[1.48, 1.505, 128]} />
-        <meshBasicMaterial color="#0A0A0C" transparent opacity={0.14} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#087FE5" transparent opacity={0.18} side={THREE.DoubleSide} />
       </mesh>
       <mesh ref={ringBRef} position={[0.65, 1.0, -1.55]}>
         <ringGeometry args={[2.38, 2.4, 128]} />
-        <meshBasicMaterial color="#0A0A0C" transparent opacity={0.1} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#00B9F2" transparent opacity={0.14} side={THREE.DoubleSide} />
       </mesh>
       <mesh ref={ringCRef} position={[0.65, 1.0, -1.7]}>
         <ringGeometry args={[3.25, 3.268, 128]} />
-        <meshBasicMaterial color="#0A0A0C" transparent opacity={0.07} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#101722" transparent opacity={0.08} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Live radar signal pulse ripple */}
+      {/* Live radar signal pulse ripple in Accent Orange */}
       <mesh ref={pulseRef} position={[0.42, 2.02, -1.05]}>
         <ringGeometry args={[0.16, 0.185, 64]} />
-        <meshBasicMaterial color="#0A0A0C" transparent opacity={0.16} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#F5A000" transparent opacity={0.28} side={THREE.DoubleSide} />
       </mesh>
 
       {/* Crisp geometric route lines */}
       <lineSegments geometry={routeGeometry}>
-        <lineBasicMaterial color="#0A0A0C" transparent opacity={0.12} />
+        <lineBasicMaterial color="#087FE5" transparent opacity={0.14} />
       </lineSegments>
 
       {/* Hollow orbital location rings */}
@@ -370,25 +392,34 @@ function ShowroomEnvironment({
         <group key={i} position={[d.x, d.y, d.z]}>
           <mesh>
             <ringGeometry args={[d.r * 1.15, d.r * 1.5, 28]} />
-            <meshBasicMaterial color="#0A0A0C" transparent opacity={0.2} side={THREE.DoubleSide} />
+            <meshBasicMaterial
+              color={i % 2 === 0 ? "#087FE5" : "#F5A000"}
+              transparent
+              opacity={0.26}
+              side={THREE.DoubleSide}
+            />
           </mesh>
           <mesh>
             <circleGeometry args={[d.r * 0.48, 16]} />
-            <meshBasicMaterial color="#0A0A0C" transparent opacity={0.16} />
+            <meshBasicMaterial
+              color={i % 2 === 0 ? "#00B9F2" : "#F5A000"}
+              transparent
+              opacity={0.22}
+            />
           </mesh>
         </group>
       ))}
 
       {/* Subtle ambient depth particles */}
       <points ref={dotsRef} geometry={particleGeo}>
-        <pointsMaterial color="#0A0A0C" size={0.028} transparent opacity={0.15} sizeAttenuation />
+        <pointsMaterial color="#087FE5" size={0.028} transparent opacity={0.18} sizeAttenuation />
       </points>
 
-      {/* Subtle floating metallic GPS navigation cursor marker clearly above the hood */}
+      {/* Subtle floating metallic GPS navigation cursor marker in Accent Orange */}
       <group ref={markerRef} position={[-0.08, 1.05, 0.25]} renderOrder={6}>
         <mesh>
           <coneGeometry args={[0.075, 0.17, 3]} />
-          <meshStandardMaterial color="#0A0A0C" roughness={0.25} metalness={0.5} />
+          <meshStandardMaterial color="#F5A000" roughness={0.25} metalness={0.45} />
         </mesh>
       </group>
     </group>

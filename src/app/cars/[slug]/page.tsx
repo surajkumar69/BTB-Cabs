@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getCarBySlug, RENTAL_CARS } from "@/data/cars";
+import { BUSINESS_INFO, getCarBySlug, RENTAL_CARS } from "@/data/cars";
 import { CarDetailClient } from "@/components/CarDetailClient";
 
 interface PageProps {
@@ -14,11 +14,11 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const car = getCarBySlug(slug);
-  if (!car) return { title: "Vehicle Not Found — Unique" };
+  if (!car) return { title: `Vehicle Not Found — ${BUSINESS_INFO.name}` };
 
   return {
-    title: `${car.name} Rental — Unique India`,
-    description: car.description,
+    title: `${car.name} Booking in Patna — ${BUSINESS_INFO.name}`,
+    description: `${car.description} Book on WhatsApp: ${BUSINESS_INFO.cabPhone}.`,
   };
 }
 

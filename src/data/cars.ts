@@ -1,12 +1,37 @@
 export type CarCategory =
   | "All"
-  | "Hatchback"
   | "Sedan"
   | "SUV"
   | "MPV"
+  | "Group"
   | "Premium";
 
-export type CarBrand = "Maruti Suzuki" | "Toyota" | "Kia";
+export type CarBrand =
+  | "Toyota"
+  | "Maruti Suzuki"
+  | "Kia"
+  | "Mahindra"
+  | "Hyundai"
+  | "Tata"
+  | "Force";
+
+export type TravelServiceId =
+  | "flight-booking"
+  | "hotel-booking"
+  | "tour-packages"
+  | "cab-booking"
+  | "passport-assistance";
+
+export interface TravelService {
+  id: TravelServiceId;
+  title: string;
+  shortTitle: string;
+  description: string;
+  phone: string;
+  whatsapp: string;
+  deskLabel: string;
+  whatsappMessage: string;
+}
 
 export interface RentalCar {
   id: string;
@@ -14,22 +39,16 @@ export interface RentalCar {
   name: string;
   shortName: string;
   brand: CarBrand;
-  modelYear: string;
-  variant: string;
   category: Exclude<CarCategory, "All">;
   categories: Exclude<CarCategory, "All">[];
-  /** Editable demo daily rental price in Indian Rupees (INR) */
-  pricePerDay: number;
-  /** Optional chauffeur surcharge per day */
-  chauffeurPerDay: number;
-  seats: number;
+  /** Verified seating capacity label (only exact verified values or generic label where configurations vary) */
+  seatingLabel: string;
+  /** Optional short numeric seat value shown in specs table when verified */
+  verifiedSeats?: string;
   fuelType: string;
   transmission: string;
   airConditioning: string;
   luggageCapacity: string;
-  mileage: string;
-  engine: string;
-  color: string;
   image: string;
   /** Seamless pure-white side-profile render used in the Hero 3D stage */
   heroImage?: string;
@@ -39,389 +58,411 @@ export interface RentalCar {
   featuredRow?: 1 | 2 | 3;
 }
 
-/**
- * Centralized demo pricing map — edit any daily INR value here to update
- * the homepage hero, fleet cards, detail pages, and booking estimator.
- */
-export const DEMO_DAILY_PRICING_INR: Record<string, number> = {
-  baleno: 1499,
-  "swift-dzire": 1799,
-  swift: 1499,
-  ertiga: 2499,
-  "kia-carens": 2799,
-  "innova-crysta": 3499,
-  "innova-hycross": 3999,
-  brezza: 1999,
-  rumion: 2499,
-  etios: 1799,
-};
+export const BUSINESS_INFO = {
+  name: "BIG TRAVEL BAZAR",
+  shortName: "BTB Cabs",
+  city: "Patna",
+  address: "1st Floor, Big Travel Bazar, Ramnagar Road, Near NIFT, Patna – 800001.",
+  email: "bigtavelbazar@gmail.com",
+  flightTourPhone: "7764882666",
+  flightTourPhoneFormatted: "+91 7764882666",
+  flightTourWhatsapp: "917764882666",
+  cabPhone: "9693136600",
+  cabPhoneFormatted: "+91 9693136600",
+  cabWhatsapp: "919693136600",
+  mapUrl:
+    "https://www.google.com/maps/search/?api=1&query=Ramnagar+Road+Near+NIFT+Patna+800001",
+} as const;
+
+export function buildWhatsAppUrl(phoneWithCountryCode: string, message: string): string {
+  return `https://wa.me/${phoneWithCountryCode}?text=${encodeURIComponent(message)}`;
+}
+
+export function getServiceWhatsAppNumber(serviceId: TravelServiceId): string {
+  return serviceId === "cab-booking"
+    ? BUSINESS_INFO.cabWhatsapp
+    : BUSINESS_INFO.flightTourWhatsapp;
+}
+
+export function getServicePhone(serviceId: TravelServiceId): string {
+  return serviceId === "cab-booking"
+    ? BUSINESS_INFO.cabPhone
+    : BUSINESS_INFO.flightTourPhone;
+}
+
+export const TRAVEL_SERVICES: TravelService[] = [
+  {
+    id: "flight-booking",
+    title: "Flight Booking",
+    shortTitle: "Flights",
+    description:
+      "Domestic and international air tickets from Patna and across India with quick confirmation and dedicated support.",
+    phone: BUSINESS_INFO.flightTourPhone,
+    whatsapp: BUSINESS_INFO.flightTourWhatsapp,
+    deskLabel: "Flight & Tour Desk",
+    whatsappMessage:
+      "Hello BIG TRAVEL BAZAR, I would like to enquire about Flight Booking. Please share available options and fares.",
+  },
+  {
+    id: "hotel-booking",
+    title: "Hotel Booking",
+    shortTitle: "Hotels",
+    description:
+      "Comfortable stays from budget hotels to premium resorts tailored for family trips, pilgrims, and business travel.",
+    phone: BUSINESS_INFO.flightTourPhone,
+    whatsapp: BUSINESS_INFO.flightTourWhatsapp,
+    deskLabel: "Flight & Tour Desk",
+    whatsappMessage:
+      "Hello BIG TRAVEL BAZAR, I would like to enquire about Hotel Booking. Please help me with room availability and rates.",
+  },
+  {
+    id: "tour-packages",
+    title: "Tour Packages",
+    shortTitle: "Tours",
+    description:
+      "Customized domestic and international holiday itineraries covering sightseeing, stays, and smooth local transfers.",
+    phone: BUSINESS_INFO.flightTourPhone,
+    whatsapp: BUSINESS_INFO.flightTourWhatsapp,
+    deskLabel: "Flight & Tour Desk",
+    whatsappMessage:
+      "Hello BIG TRAVEL BAZAR, I am interested in your Tour Packages. Please share customized itinerary details.",
+  },
+  {
+    id: "cab-booking",
+    title: "Cab Booking",
+    shortTitle: "Cabs",
+    description:
+      "Airport pickups, local Patna rides, wedding convoys, and outstation cabs with clean vehicles and experienced drivers.",
+    phone: BUSINESS_INFO.cabPhone,
+    whatsapp: BUSINESS_INFO.cabWhatsapp,
+    deskLabel: "Cab Booking Desk",
+    whatsappMessage:
+      "Hello BIG TRAVEL BAZAR, I would like to book a cab. Please share availability and tariff details.",
+  },
+  {
+    id: "passport-assistance",
+    title: "Passport Assistance",
+    shortTitle: "Passport",
+    description:
+      "Guided help for new passport applications, renewals, slot booking, and document verification at our Patna office.",
+    phone: BUSINESS_INFO.flightTourPhone,
+    whatsapp: BUSINESS_INFO.flightTourWhatsapp,
+    deskLabel: "Travel Assistance Desk",
+    whatsappMessage:
+      "Hello BIG TRAVEL BAZAR, I need Passport Assistance. Please guide me with the process and required documents.",
+  },
+];
 
 export const PICKUP_CITIES = [
-  "Mumbai",
-  "Delhi NCR",
-  "Bengaluru",
-  "Hyderabad",
-  "Pune",
-  "Chennai",
-  "Jaipur",
-  "Ahmedabad",
-  "Kolkata",
-  "Goa",
+  "Patna",
+  "Patna Airport (Jay Prakash Narayan)",
+  "Gaya / Bodh Gaya",
+  "Rajgir / Nalanda",
+  "Muzaffarpur",
+  "Bhagalpur",
+  "Darbhanga",
+  "Ranchi",
+  "Varanasi",
+  "Outstation / Custom Route",
 ];
 
 export const RENTAL_CARS: RentalCar[] = [
   {
-    id: "baleno",
-    slug: "maruti-suzuki-baleno",
-    name: "Maruti Suzuki Baleno",
-    shortName: "Baleno",
-    brand: "Maruti Suzuki",
-    modelYear: "2024",
-    variant: "Alpha Petrol",
-    category: "Hatchback",
-    categories: ["Hatchback", "Premium"],
-    pricePerDay: DEMO_DAILY_PRICING_INR.baleno,
-    chauffeurPerDay: 600,
-    seats: 5,
-    fuelType: "Petrol",
-    transmission: "Manual / AMT",
-    airConditioning: "Automatic Climate AC",
-    luggageCapacity: "318 L (2 Medium Bags)",
-    mileage: "22.35 km/l",
-    engine: "1.2L DualJet K-Series",
-    color: "NEXA Silver",
-    image: "/images/cars/baleno.jpg",
-    heroImage: "/images/cars/baleno-hero.jpg",
-    tagline: "Refined city hatchback engineered for effortless daily travel",
+    id: "innova-hycross",
+    slug: "innova-hycross",
+    name: "Innova Hycross",
+    shortName: "Innova Hycross",
+    brand: "Toyota",
+    category: "Premium",
+    categories: ["MPV", "SUV", "Premium"],
+    seatingLabel: "7 / 8 Seats",
+    verifiedSeats: "7 / 8",
+    fuelType: "Strong Hybrid / Petrol",
+    transmission: "Automatic",
+    airConditioning: "Dual-Zone Auto AC + Rear Vents",
+    luggageCapacity: "Generous expandable boot",
+    image: "/images/cars/innova-hycross.jpg",
+    tagline: "Flagship executive MPV comfort for long-distance journeys",
     description:
-      "The Maruti Suzuki Baleno combines crisp urban proportions with spacious rear legroom, silent cabin refinement, and strong fuel economy. Ideal for airport transfers, city business trips, and weekend highway escapes.",
+      "Experience whisper-quiet refinement and spacious SUV-inspired styling in the Toyota Innova Hycross. Ideal for corporate travel, VIP airport pickups in Patna, and relaxed family outstation tours.",
     highlights: [
-      "360° parking camera & rear AC vents",
-      "9-inch SmartPlay Pro+ wireless infotainment",
-      "6 airbags & Electronic Stability Program",
-      "Keyless entry with push-button start",
+      "Spacious three-row cabin with rear AC cooling",
+      "Smooth automatic ride ideal for highways",
+      "Ideal for executive & family long-distance travel",
+      "Clean, well-maintained vehicle with experienced driver",
     ],
     featuredRow: 1,
   },
   {
-    id: "innova-hycross",
-    slug: "toyota-innova-hycross",
-    name: "Toyota Innova Hycross",
-    shortName: "Innova Hycross",
+    id: "innova-crysta",
+    slug: "innova-crysta",
+    name: "Innova Crysta",
+    shortName: "Innova Crysta",
     brand: "Toyota",
-    modelYear: "2024",
-    variant: "ZX (O) Hybrid",
     category: "Premium",
-    categories: ["MPV", "SUV", "Premium"],
-    pricePerDay: DEMO_DAILY_PRICING_INR["innova-hycross"],
-    chauffeurPerDay: 850,
-    seats: 7,
-    fuelType: "Strong Hybrid",
-    transmission: "Automatic (e-CVT)",
-    airConditioning: "Dual-Zone Auto AC + Rear Vents",
-    luggageCapacity: "300 L (Expandable to 991 L)",
-    mileage: "23.24 km/l",
-    engine: "2.0L TNGA Strong Hybrid",
-    color: "Platinum Silver",
-    image: "/images/cars/innova-hycross.jpg",
-    tagline: "Executive hybrid comfort built for effortless long-distance journeys",
+    categories: ["MPV", "Premium"],
+    seatingLabel: "7 / 8 Seats",
+    verifiedSeats: "7 / 8",
+    fuelType: "Diesel",
+    transmission: "Manual",
+    airConditioning: "All-Row AC with Rear Controls",
+    luggageCapacity: "Spacious foldable 3rd row",
+    image: "/images/cars/innova-crysta.jpg",
+    tagline: "Trusted highway cruiser for family tours and corporate delegations",
     description:
-      "Our flagship Toyota Innova Hycross redefines executive and family touring across India with whisper-quiet hybrid power, ottoman captain seats, panoramic sunroof, and commanding SUV-inspired presence.",
+      "A benchmark across Bihar and India for reliability and comfort, the Toyota Innova Crysta handles Patna airport transfers, weddings, and multi-day outstation trips with effortless ease.",
     highlights: [
-      "Plush powered Ottoman captain seating",
-      "Panoramic sunroof & ventilated front seats",
-      "Whisper-quiet self-charging hybrid drive",
-      "Multi-zone roof-mounted AC cooling",
+      "Powerful diesel highway performance",
+      "Plush middle-row seating for long journeys",
+      "Independent rear AC blower controls",
+      "Proven dependability for outstation routes",
     ],
     featuredRow: 1,
+  },
+  {
+    id: "toyota-fortuner",
+    slug: "toyota-fortuner",
+    name: "Toyota Fortuner",
+    shortName: "Toyota Fortuner",
+    brand: "Toyota",
+    category: "SUV",
+    categories: ["SUV", "Premium"],
+    seatingLabel: "7 Seats",
+    verifiedSeats: "7",
+    fuelType: "Diesel / Petrol",
+    transmission: "Manual / Automatic",
+    airConditioning: "Dual-Zone Climate AC + Rear Vents",
+    luggageCapacity: "Expandable SUV luggage bay",
+    image: "/images/cars/toyota-fortuner.jpg",
+    tagline: "Commanding luxury SUV for VIP movements, weddings, and tours",
+    description:
+      "Arrive with unmistakable presence in our Toyota Fortuner. Popular for VIP corporate delegations, wedding entourages, and comfortable long-distance road trips across Bihar and neighbouring states.",
+    highlights: [
+      "Bold road presence & spacious luxury interior",
+      "High ground clearance for all road conditions",
+      "Preferred for weddings & executive delegations",
+      "Dual-zone climate control across rows",
+    ],
+    featuredRow: 1,
+  },
+  {
+    id: "tempo-traveller",
+    slug: "tempo-traveller",
+    name: "Tempo Traveller",
+    shortName: "Tempo Traveller",
+    brand: "Force",
+    category: "Group",
+    categories: ["Group"],
+    seatingLabel: "Multiple Options",
+    verifiedSeats: "On Enquiry",
+    fuelType: "Diesel",
+    transmission: "Manual",
+    airConditioning: "High-Capacity Roof AC",
+    luggageCapacity: "Dedicated rear luggage space",
+    image: "/images/cars/tempo-traveller.jpg",
+    tagline: "Spacious group travel coach for family tours, pilgrimages, and events",
+    description:
+      "Built for group travel across Patna, Bodh Gaya, Rajgir, Varanasi, and multi-day outstation tours. Seating configuration depends on the available vehicle — contact our Cab Booking desk to confirm the right size for your group.",
+    highlights: [
+      "Comfortable push-back seats for group journeys",
+      "Ideal for wedding guests & pilgrimage circuits",
+      "High cabin roof for effortless passenger movement",
+      "Confirm exact seating configuration on WhatsApp",
+    ],
+    featuredRow: 2,
+  },
+  {
+    id: "mahindra-scorpio",
+    slug: "mahindra-scorpio",
+    name: "Mahindra Scorpio",
+    shortName: "Mahindra Scorpio",
+    brand: "Mahindra",
+    category: "SUV",
+    categories: ["SUV"],
+    seatingLabel: "7 Seats",
+    verifiedSeats: "7",
+    fuelType: "Diesel",
+    transmission: "Manual / Automatic",
+    airConditioning: "Powerful Cabin AC + Rear Vents",
+    luggageCapacity: "Flexible SUV storage",
+    image: "/images/cars/mahindra-scorpio.jpg",
+    tagline: "Rugged, commanding SUV suited for Bihar highways and weddings",
+    description:
+      "With sturdy suspension and strong highway pull, the Mahindra Scorpio is a favourite across Patna for outstation trips, weddings, rural routes, and family travel.",
+    highlights: [
+      "Strong suspension tuned for varied Indian roads",
+      "Commanding upright driving posture",
+      "Spacious cabin built for long highway drives",
+      "Popular choice for events & outstation travel",
+    ],
+    featuredRow: 2,
   },
   {
     id: "kia-carens",
     slug: "kia-carens",
     name: "Kia Carens",
-    shortName: "Carens",
+    shortName: "Kia Carens",
     brand: "Kia",
-    modelYear: "2024",
-    variant: "Luxury Plus",
     category: "MPV",
     categories: ["MPV", "Premium"],
-    pricePerDay: DEMO_DAILY_PRICING_INR["kia-carens"],
-    chauffeurPerDay: 700,
-    seats: 7,
+    seatingLabel: "6 / 7 Seats",
+    verifiedSeats: "6 / 7",
     fuelType: "Petrol / Diesel",
     transmission: "Manual / Automatic",
-    airConditioning: "Auto AC with Roof Diffused Vents",
-    luggageCapacity: "216 L (Fold-flat 3rd row)",
-    mileage: "16.8 km/l",
-    engine: "1.5L Turbo / Diesel CRDi",
-    color: "Imperial Blue",
+    airConditioning: "Roof-Diffused Rear AC Vents",
+    luggageCapacity: "Fold-flat 3rd row space",
     image: "/images/cars/kia-carens.jpg",
-    tagline: "Modern three-row sophistication tailored for Indian families",
+    tagline: "Modern three-row sophistication crafted for comfortable family rides",
     description:
-      "The Kia Carens delivers contemporary design, thoughtful cabin storage across all three rows, one-touch tumble middle seats, and a serene ride quality suited equally for city errands and intercity tours.",
+      "The Kia Carens offers stylish design, quiet cabin insulation, roof-mounted air vents across all three rows, and effortless ingress for families and business guests travelling in and around Patna.",
     highlights: [
-      "One-touch electric tumble 2nd-row seat",
-      "Bose audio & ambient cabin illumination",
-      "Air purifier with rear AC fan control",
-      "6 airbags standard across all variants",
-    ],
-    featuredRow: 1,
-  },
-  {
-    id: "brezza",
-    slug: "maruti-suzuki-brezza",
-    name: "Maruti Suzuki Brezza",
-    shortName: "Brezza",
-    brand: "Maruti Suzuki",
-    modelYear: "2024",
-    variant: "ZXi+ Dual Tone",
-    category: "SUV",
-    categories: ["SUV"],
-    pricePerDay: DEMO_DAILY_PRICING_INR.brezza,
-    chauffeurPerDay: 650,
-    seats: 5,
-    fuelType: "Petrol",
-    transmission: "Manual / Automatic",
-    airConditioning: "Auto Climate Control + Rear Vents",
-    luggageCapacity: "328 L (3 Cabin Bags)",
-    mileage: "19.8 km/l",
-    engine: "1.5L K-Series Smart Hybrid",
-    color: "Metallic Grey",
-    image: "/images/cars/brezza.jpg",
-    tagline: "Commanding compact SUV ready for city roads and hill highways",
-    description:
-      "With high ground clearance, upright SUV visibility, and refined Smart Hybrid efficiency, the Maruti Suzuki Brezza handles monsoon streets, expressways, and scenic getaways with complete composure.",
-    highlights: [
-      "198 mm ground clearance for Indian roads",
-      "Electric sunroof & head-up display",
-      "Cruise control for highway cruising",
-      "Wireless Android Auto & Apple CarPlay",
+      "Roof-mounted AC vents for all three rows",
+      "Smooth ride comfort for city & highway travel",
+      "Thoughtful storage & spacious legroom",
+      "Ideal for airport pickups & family tours",
     ],
     featuredRow: 2,
   },
   {
-    id: "swift-dzire",
-    slug: "maruti-suzuki-swift-dzire",
-    name: "Maruti Suzuki Swift Dzire",
-    shortName: "Swift Dzire",
+    id: "maruti-ertiga",
+    slug: "maruti-ertiga",
+    name: "Maruti Ertiga",
+    shortName: "Maruti Ertiga",
     brand: "Maruti Suzuki",
-    modelYear: "2024",
-    variant: "ZXi+",
-    category: "Sedan",
-    categories: ["Sedan"],
-    pricePerDay: DEMO_DAILY_PRICING_INR["swift-dzire"],
-    chauffeurPerDay: 600,
-    seats: 5,
+    category: "MPV",
+    categories: ["MPV"],
+    seatingLabel: "7 Seats",
+    verifiedSeats: "7",
     fuelType: "Petrol / CNG",
-    transmission: "Manual / AMT",
-    airConditioning: "Automatic AC + Rear Vents",
-    luggageCapacity: "378 L (3 Medium Bags)",
-    mileage: "22.61 km/l",
-    engine: "1.2L K-Series DualJet",
-    color: "Pearl Arctic White",
-    image: "/images/cars/swift-dzire.jpg",
-    tagline: "India's favorite compact sedan for punctual everyday mobility",
+    transmission: "Manual / Automatic",
+    airConditioning: "Front AC + Roof Rear Vents",
+    luggageCapacity: "Expandable with foldable 3rd row",
+    image: "/images/cars/ertiga.jpg",
+    tagline: "Practical family 7-seater offering smooth comfort and value",
     description:
-      "Reliable, economical, and spacious in the back seat, the Maruti Suzuki Swift Dzire is the preferred sedan for corporate commuters, airport pickups, and relaxed weekend road trips.",
+      "Ideal for extended families, railway station transfers, and weekend outstation journeys, the Maruti Ertiga combines spacious seating with reliable cooling and comfortable ride quality.",
     highlights: [
-      "Generous 378 L dedicated sedan boot",
-      "Plush beige cabin with rear armrest",
-      "Outstanding fuel efficiency on highways",
-      "Smooth suspension tuned for city traffic",
+      "Flexible three-row family seating",
+      "Rear roof AC vents for summer comfort",
+      "Economical choice for outstation journeys",
+      "Smooth handling for Patna city traffic",
     ],
     featuredRow: 2,
   },
   {
-    id: "innova-crysta",
-    slug: "toyota-innova-crysta",
-    name: "Toyota Innova Crysta",
-    shortName: "Innova Crysta",
-    brand: "Toyota",
-    modelYear: "2024",
-    variant: "VX 2.4 Diesel",
+    id: "maruti-xl6",
+    slug: "maruti-xl6",
+    name: "Maruti XL6",
+    shortName: "Maruti XL6",
+    brand: "Maruti Suzuki",
     category: "MPV",
     categories: ["MPV", "Premium"],
-    pricePerDay: DEMO_DAILY_PRICING_INR["innova-crysta"],
-    chauffeurPerDay: 800,
-    seats: 7,
-    fuelType: "Diesel",
-    transmission: "Manual",
-    airConditioning: "Dual-Zone Auto AC + All-Row Vents",
-    luggageCapacity: "300 L (Foldable 3rd Row)",
-    mileage: "15.1 km/l",
-    engine: "2.4L GD Turbo Diesel",
-    color: "Platinum White Pearl",
-    image: "/images/cars/innova-crysta.jpg",
-    tagline: "Legendary long-haul durability and unmistakable rear-seat comfort",
-    description:
-      "Trusted across India for corporate delegations, weddings, and multi-day outstation journeys, the Toyota Innova Crysta pairs a robust ladder-frame ride with torquey diesel pull and expansive interior space.",
-    highlights: [
-      "Effortless highway torque on ghats & expressways",
-      "Plush captain or bench middle-row configuration",
-      "Independent rear AC blower controls",
-      "Proven long-distance reliability",
-    ],
-    featuredRow: 2,
-  },
-  {
-    id: "ertiga",
-    slug: "maruti-suzuki-ertiga",
-    name: "Maruti Suzuki Ertiga",
-    shortName: "Ertiga",
-    brand: "Maruti Suzuki",
-    modelYear: "2024",
-    variant: "ZXi+ Smart Hybrid",
-    category: "MPV",
-    categories: ["MPV"],
-    pricePerDay: DEMO_DAILY_PRICING_INR.ertiga,
-    chauffeurPerDay: 650,
-    seats: 7,
+    seatingLabel: "6 Seats",
+    verifiedSeats: "6",
     fuelType: "Petrol / CNG",
     transmission: "Manual / Automatic",
-    airConditioning: "Auto Front AC + Roof Rear Vents",
-    luggageCapacity: "209 L (550 L with 3rd row folded)",
-    mileage: "20.51 km/l",
-    engine: "1.5L K-Series Smart Hybrid",
-    color: "Magma Grey",
-    image: "/images/cars/ertiga.jpg",
-    tagline: "Practical 7-seater comfort with class-leading ownership efficiency",
+    airConditioning: "Auto AC + Roof Rear Vents",
+    luggageCapacity: "Flexible 6-seater luggage bay",
+    image: "/images/cars/maruti-xl6.jpg",
+    tagline: "Executive 6-seater MPV featuring plush captain seats",
     description:
-      "Whether traveling with extended family or carrying extra luggage to the airport, the Maruti Suzuki Ertiga balances flexible 7-seat utility with light steering and impressively low running costs.",
+      "Designed for refined group comfort, the Maruti XL6 adds SUV-inspired styling and dedicated middle-row captain seats — a great choice for business guests and small families heading out of Patna.",
     highlights: [
-      "Reclining 2nd and 3rd row seating",
-      "Roof-mounted dual AC vents for rear rows",
-      "Air-cooled front cup holders",
-      "Smooth Smart Hybrid stop-start economy",
-    ],
-    featuredRow: 2,
-  },
-  {
-    id: "swift",
-    slug: "maruti-suzuki-swift",
-    name: "Maruti Suzuki Swift",
-    shortName: "Swift",
-    brand: "Maruti Suzuki",
-    modelYear: "2024",
-    variant: "ZXi+",
-    category: "Hatchback",
-    categories: ["Hatchback"],
-    pricePerDay: DEMO_DAILY_PRICING_INR.swift,
-    chauffeurPerDay: 600,
-    seats: 5,
-    fuelType: "Petrol",
-    transmission: "Manual / AMT",
-    airConditioning: "Automatic Climate AC",
-    luggageCapacity: "265 L (2 Cabin Bags)",
-    mileage: "24.8 km/l",
-    engine: "1.2L Z-Series 3-Cylinder",
-    color: "Metallic Red",
-    image: "/images/cars/swift.jpg",
-    tagline: "Nimble, joyful hatchback built for quick urban hops",
-    description:
-      "Compact dimensions, crisp steering feedback, and standout fuel economy make the latest Maruti Suzuki Swift the ideal self-drive companion for solo travelers, couples, and energetic city itineraries.",
-    highlights: [
-      "Tight turning radius for easy city parking",
-      "Wireless smartphone charging & 9-inch display",
-      "Class-leading 24.8 km/l fuel economy",
-      "6 airbags & hill-hold assist",
+      "Plush middle-row captain seating",
+      "Spacious 6-seat cabin layout",
+      "Effective roof-mounted rear cooling",
+      "Ideal for corporate & family outstation trips",
     ],
     featuredRow: 3,
   },
   {
-    id: "rumion",
-    slug: "toyota-rumion",
-    name: "Toyota Rumion",
-    shortName: "Rumion",
-    brand: "Toyota",
-    modelYear: "2024",
-    variant: "V NeoDrive",
-    category: "MPV",
-    categories: ["MPV"],
-    pricePerDay: DEMO_DAILY_PRICING_INR.rumion,
-    chauffeurPerDay: 650,
-    seats: 7,
-    fuelType: "Petrol / CNG",
-    transmission: "Manual / Automatic",
-    airConditioning: "Auto AC + Roof-Mounted Rear Vents",
-    luggageCapacity: "209 L (Expandable to 550 L)",
-    mileage: "20.51 km/l",
-    engine: "1.5L K-Series NeoDrive",
-    color: "Metallic Silver",
-    image: "/images/cars/rumion.jpg",
-    tagline: "Dependable Toyota seven-seater designed for stress-free group rides",
-    description:
-      "Combining a crisp Innova-inspired front fascia with flexible seven-passenger ergonomics, the Toyota Rumion offers hassle-free dependability, strong AC performance, and smooth driving manners.",
-    highlights: [
-      "Smart split-folding rear passenger rows",
-      "Cruise control & automatic headlamps",
-      "Dual-tone wood finish cabin trim",
-      "Balanced highway ride comfort",
-    ],
-    featuredRow: 3,
-  },
-  {
-    id: "etios",
-    slug: "toyota-etios",
-    name: "Toyota Etios",
-    shortName: "Etios",
-    brand: "Toyota",
-    modelYear: "2023",
-    variant: "VX Sedan",
+    id: "maruti-dzire",
+    slug: "maruti-dzire",
+    name: "Maruti Dzire",
+    shortName: "Maruti Dzire",
+    brand: "Maruti Suzuki",
     category: "Sedan",
     categories: ["Sedan"],
-    pricePerDay: DEMO_DAILY_PRICING_INR.etios,
-    chauffeurPerDay: 600,
-    seats: 5,
-    fuelType: "Petrol / Diesel",
-    transmission: "Manual",
-    airConditioning: "Powerful Manual AC",
-    luggageCapacity: "592 L (4 Large Suitcases)",
-    mileage: "20.4 km/l",
-    engine: "1.4L D-4D / 1.5L Petrol",
-    color: "Classic Silver",
-    image: "/images/cars/etios.jpg",
-    tagline: "Spacious, rock-solid fleet sedan with cavernous luggage space",
+    seatingLabel: "5 Seats",
+    verifiedSeats: "5",
+    fuelType: "Petrol / CNG",
+    transmission: "Manual / AMT",
+    airConditioning: "AC with Rear Vents",
+    luggageCapacity: "Generous sedan boot",
+    image: "/images/cars/swift-dzire.jpg",
+    tagline: "Dependable everyday sedan for airport runs and city travel",
     description:
-      "Beloved by seasoned Indian travelers for its massive 592-liter boot, flat rear floor, and bulletproof dependability, the Toyota Etios handles airport luggage runs and full-day city charters effortlessly.",
+      "Clean, economical, and comfortable in the back seat, the Maruti Dzire is Patna’s most popular cab for airport transfers, office commutes, and quick intercity trips.",
     highlights: [
-      "Huge 592 L trunk for heavy luggage",
-      "Wide-opening doors & spacious rear bench",
-      "Fast-cooling air conditioning for Indian summers",
-      "Smooth, predictable suspension tuning",
+      "Dedicated sedan boot for suitcases",
+      "Comfortable rear seat with armrest",
+      "Prompt pickup for Patna airport & stations",
+      "Ideal for solo, couple, and corporate rides",
     ],
     featuredRow: 3,
   },
-];
-
-export const HERO_CAR_SLUGS = [
-  "baleno",
-  "swift-dzire",
-  "swift",
-  "ertiga",
-  "kia-carens",
-  "innova-crysta",
-  "innova-hycross",
-  "brezza",
-  "rumion",
-  "etios",
+  {
+    id: "hyundai-aura",
+    slug: "hyundai-aura",
+    name: "Hyundai Aura",
+    shortName: "Hyundai Aura",
+    brand: "Hyundai",
+    category: "Sedan",
+    categories: ["Sedan"],
+    seatingLabel: "5 Seats",
+    verifiedSeats: "5",
+    fuelType: "Petrol / CNG",
+    transmission: "Manual / AMT",
+    airConditioning: "AC with Rear Vents",
+    luggageCapacity: "Spacious compact sedan boot",
+    image: "/images/cars/hyundai-aura.jpg",
+    tagline: "Refined compact sedan for smooth city and airport commutes",
+    description:
+      "Modern cabin refinement, quiet suspension, and dedicated rear AC vents make the Hyundai Aura a comfortable everyday sedan for local rides and outstation errands from Patna.",
+    highlights: [
+      "Quiet, well-cushioned rear cabin",
+      "Rear AC vents for comfortable summer rides",
+      "Ample trunk space for travel bags",
+      "Great value for local & intercity bookings",
+    ],
+    featuredRow: 3,
+  },
+  {
+    id: "tata-tigor",
+    slug: "tata-tigor",
+    name: "Tata Tigor",
+    shortName: "Tata Tigor",
+    brand: "Tata",
+    category: "Sedan",
+    categories: ["Sedan"],
+    seatingLabel: "5 Seats",
+    verifiedSeats: "5",
+    fuelType: "Petrol / CNG",
+    transmission: "Manual / AMT",
+    airConditioning: "Automatic / Manual AC",
+    luggageCapacity: "Generous 419 L sedan boot",
+    image: "/images/cars/tata-tigor.jpg",
+    tagline: "Solid, safe compact sedan with spacious boot capacity",
+    description:
+      "Engineered with sturdy build quality and a generous trunk, the Tata Tigor delivers a reassuring, comfortable ride for airport drops, daily Patna hires, and highway trips.",
+    highlights: [
+      "Reassuring build quality & stable highway ride",
+      "Generous boot capacity for luggage",
+      "Smooth suspension for city commutes",
+      "Reliable sedan option for everyday travel",
+    ],
+    featuredRow: 3,
+  },
 ];
 
 export const FLEET_CATEGORIES: CarCategory[] = [
   "All",
-  "Hatchback",
   "Sedan",
   "SUV",
   "MPV",
+  "Group",
   "Premium",
 ];
-
-export function formatINR(amount: number): string {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
 
 export function getCarBySlug(slug: string): RentalCar | undefined {
   return RENTAL_CARS.find((car) => car.slug === slug);
@@ -429,4 +470,11 @@ export function getCarBySlug(slug: string): RentalCar | undefined {
 
 export function getCarById(id: string): RentalCar | undefined {
   return RENTAL_CARS.find((car) => car.id === id);
+}
+
+export function getCarWhatsAppUrl(car: RentalCar): string {
+  return buildWhatsAppUrl(
+    BUSINESS_INFO.cabWhatsapp,
+    `Hello BIG TRAVEL BAZAR, I would like to book the ${car.name}. Please share availability and tariff details.`
+  );
 }

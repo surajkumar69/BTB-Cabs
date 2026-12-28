@@ -3,11 +3,11 @@
 import React, { useEffect, useState } from "react";
 
 const SECTIONS = [
-  { id: "hero", label: "Hero" },
-  { id: "app", label: "App" },
+  { id: "hero", label: "Home" },
+  { id: "services", label: "Services" },
   { id: "fleet", label: "Fleet" },
-  { id: "features", label: "Features" },
-  { id: "footer", label: "Book" },
+  { id: "features", label: "Why Us" },
+  { id: "footer", label: "Contact" },
 ];
 
 export function SectionProgressRail() {
@@ -57,11 +57,11 @@ export function SectionProgressRail() {
             <span
               className={`block rounded-full transition-all duration-300 ${
                 active
-                  ? "h-2.5 w-2.5 bg-[#0A0A0C] ring-4 ring-black/[0.08]"
-                  : "h-1.5 w-1.5 bg-[#C8C8CE] group-hover:bg-[#0A0A0C]"
+                  ? "h-2.5 w-2.5 bg-[#087FE5] ring-4 ring-[#087FE5]/20"
+                  : "h-1.5 w-1.5 bg-[#7C8999]/50 group-hover:bg-[#F5A000]"
               }`}
             />
-            <span className="pointer-events-none absolute right-6 whitespace-nowrap rounded-md bg-[#0A0A0C] px-2 py-0.5 text-[10px] font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
+            <span className="pointer-events-none absolute right-6 whitespace-nowrap rounded-md bg-[#101722] px-2 py-0.5 text-[10px] font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
               {s.label}
             </span>
           </button>

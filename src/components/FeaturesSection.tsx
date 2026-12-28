@@ -3,37 +3,42 @@
 import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Clock, Headphones, ShieldCheck, Zap } from "lucide-react";
+import { CarFront, FileCheck2, Headphones, Plane } from "lucide-react";
+import { BUSINESS_INFO } from "@/data/cars";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const FEATURES = [
   {
-    title: "24-hour car delivery",
-    icon: Clock,
-    bg: "bg-[#EDF5EF]",
-    iconColor: "text-[#2A6F43]",
+    title: "Flight, hotel & tour desk",
+    detail: `Call / WA ${BUSINESS_INFO.flightTourPhone}`,
+    icon: Plane,
+    bg: "bg-[#087FE5]/12",
+    iconColor: "text-[#087FE5]",
     startY: 55,
   },
   {
-    title: "24/7 technical support",
-    icon: Headphones,
-    bg: "bg-[#F5EEF3]",
-    iconColor: "text-[#7A4B6C]",
+    title: "24/7 cab booking in Patna",
+    detail: `Call / WA ${BUSINESS_INFO.cabPhone}`,
+    icon: CarFront,
+    bg: "bg-[#F5A000]/16",
+    iconColor: "text-[#101722]",
     startY: 135,
   },
   {
-    title: "All models have a premium package",
-    icon: Zap,
-    bg: "bg-[#EEF2FA]",
-    iconColor: "text-[#3D5A98]",
+    title: "Verified 11-vehicle fleet",
+    detail: "Sedans, SUVs, MPVs & Traveller",
+    icon: Headphones,
+    bg: "bg-[#00B9F2]/14",
+    iconColor: "text-[#087FE5]",
     startY: 215,
   },
   {
-    title: "Absolute confidentiality",
-    icon: ShieldCheck,
-    bg: "bg-[#F6F1EA]",
-    iconColor: "text-[#7A613E]",
+    title: "Passport assistance",
+    detail: "Near NIFT, Patna – 800001",
+    icon: FileCheck2,
+    bg: "bg-[#101722]/10",
+    iconColor: "text-[#101722]",
     startY: 295,
   },
 ];
@@ -42,7 +47,6 @@ export function FeaturesSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
 
-  // EXACT cascading staircase wave from reference frame 00:06 -> 00:07-00:08!
   useEffect(() => {
     const ctx = gsap.context(() => {
       if (headerRef.current) {
@@ -96,16 +100,16 @@ export function FeaturesSection() {
       className="relative bg-[#FFFFFF] py-20 md:py-26"
     >
       <div className="mx-auto max-w-[1280px] px-6 md:px-10">
-        <div ref={headerRef} className="max-w-[490px]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A2A2AA]">
-            TAKING CARE OF EVERY CLIENT
+        <div ref={headerRef} className="max-w-[520px]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#087FE5]">
+            TAKING CARE OF EVERY JOURNEY
           </p>
-          <h2 className="mt-3 text-[clamp(2.45rem,4.2vw,3.55rem)] font-bold leading-[1.06] tracking-[-0.04em] text-[#0A0A0C]">
-            Key Features
+          <h2 className="mt-3 text-[clamp(2.45rem,4.2vw,3.55rem)] font-bold leading-[1.06] tracking-[-0.04em] text-[#101722]">
+            Why Choose Us
           </h2>
-          <p className="mt-4 text-[15px] leading-[1.6] text-[#4E4E56]">
-            We are all about our client&apos;s comfort and safety. That&apos;s
-            why we provide the best service you can imagine.
+          <p className="mt-4 text-[15px] leading-[1.6] text-[#526071]">
+            Reliable travel planning and comfortable cabs from our Patna office —
+            clear communication, honest guidance, and direct WhatsApp support.
           </p>
         </div>
 
@@ -118,17 +122,22 @@ export function FeaturesSection() {
             return (
               <div
                 key={feature.title}
-                className="feature-wave-card group flex min-h-[248px] flex-col justify-between rounded-[24px] border border-[#EFEFF2] bg-white p-7 transition-shadow duration-300 hover:border-[#DCDCE2] hover:shadow-[0_24px_52px_-24px_rgba(10,10,12,0.14)] will-change-transform"
+                className="feature-wave-card group flex min-h-[248px] flex-col justify-between rounded-[24px] border border-[#E2E8F0] bg-white p-7 transition-shadow duration-300 hover:border-[#087FE5]/40 hover:shadow-[0_24px_52px_-24px_rgba(8,127,229,0.2)] will-change-transform"
               >
                 <div
                   className={`flex h-12 w-12 items-center justify-center rounded-full ${feature.bg} ${feature.iconColor} transition-transform duration-300 group-hover:scale-110`}
                 >
-                  <Icon className="h-[19px] w-[19px]" strokeWidth={1.8} />
+                  <Icon className="h-[19px] w-[19px]" strokeWidth={1.9} />
                 </div>
 
-                <h3 className="mt-16 text-[18.5px] font-semibold leading-[1.3] tracking-[-0.02em] text-[#0A0A0C]">
-                  {feature.title}
-                </h3>
+                <div className="mt-14">
+                  <h3 className="text-[18.5px] font-bold leading-[1.3] tracking-[-0.02em] text-[#101722]">
+                    {feature.title}
+                  </h3>
+                  <p className="mt-2 text-[12.5px] font-medium text-[#526071] tabular-nums">
+                    {feature.detail}
+                  </p>
+                </div>
               </div>
             );
           })}

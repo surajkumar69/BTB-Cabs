@@ -2,18 +2,31 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Calendar, CheckCircle2, MapPin, User, X } from "lucide-react";
 import {
-  formatINR,
+  Calendar,
+  CheckCircle2,
+  MapPin,
+  MessageCircle,
+  User,
+  X,
+} from "lucide-react";
+import {
+  buildWhatsAppUrl,
+  BUSINESS_INFO,
+  getServicePhone,
+  getServiceWhatsAppNumber,
   PICKUP_CITIES,
   RENTAL_CARS,
+  TRAVEL_SERVICES,
   type RentalCar,
+  type TravelServiceId,
 } from "@/data/cars";
 
 interface BookingModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialCar?: RentalCar;
+  initialService?: TravelServiceId;
 }
 
 function addDaysISO(days: number): string {
@@ -26,16 +39,24 @@ export function BookingModal({
   isOpen,
   onClose,
   initialCar,
+  initialService = "cab-booking",
 }: BookingModalProps) {
+  const [selectedService, setSelectedService] =
+    useState<TravelServiceId>(initialService);
   const [selectedCarId, setSelectedCarId] = useState<string | null>(null);
   const [city, setCity] = useState(PICKUP_CITIES[0]);
-  const [pickupDate, setPickupDate] = useState(() => addDaysISO(1));
+  const [travelDate, setTravelDate] = useState(() => addDaysISO(1));
   const [returnDate, setReturnDate] = useState(() => addDaysISO(3));
-  const [withChauffeur, setWithChauffeur] = useState(false);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
+  const [notes, setNotes] = useState("");
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedService(initialCar ? "cab-booking" : initialService);
+    }
+  }, [isOpen, initialCar, initialService]);
 
   const activeCarId = selectedCarId ?? initialCar?.id ?? RENTAL_CARS[0].id;
 
@@ -63,23 +84,54 @@ export function BookingModal({
     [activeCarId]
   );
 
-  const rentalDays = useMemo(() => {
-    const start = new Date(pickupDate).getTime();
-    const end = new Date(returnDate).getTime();
-    if (Number.isNaN(start) || Number.isNaN(end) || end <= start) return 1;
-    return Math.max(1, Math.ceil((end - start) / (1000 * 60 * 60 * 24)));
-  }, [pickupDate, returnDate]);
+  const activeService = useMemo(
+    () =>
+      TRAVEL_SERVICES.find((s) => s.id === selectedService) ??
+      TRAVEL_SERVICES[3],
+    [selectedService]
+  );
 
-  const estimatedTotal = useMemo(() => {
-    const dailyRate =
-      car.pricePerDay + (withChauffeur ? car.chauffeurPerDay : 0);
-    return dailyRate * rentalDays;
-  }, [car, withChauffeur, rentalDays]);
+  const whatsappNumber = getServiceWhatsAppNumber(selectedService);
+  const displayPhone = getServicePhone(selectedService);
+
+  const prefilledMessage = useMemo(() => {
+    const parts = [
+      `Hello ${BUSINESS_INFO.name}, I would like to enquire about ${activeService.title}.`,
+    ];
+    if (selectedService === "cab-booking") {
+      parts.push(`Vehicle: ${car.name}`);
+      parts.push(`Pickup Location: ${city}`);
+    }
+    if (travelDate) parts.push(`Start Date: ${travelDate}`);
+    if (selectedService !== "passport-assistance" && returnDate) {
+      parts.push(`Return Date: ${returnDate}`);
+    }
+    if (fullName.trim()) parts.push(`Name: ${fullName.trim()}`);
+    if (phone.trim()) parts.push(`Phone: ${phone.trim()}`);
+    if (notes.trim()) parts.push(`Details: ${notes.trim()}`);
+    return parts.join("\n");
+  }, [
+    activeService.title,
+    car.name,
+    city,
+    fullName,
+    notes,
+    phone,
+    returnDate,
+    selectedService,
+    travelDate,
+  ]);
+
+  const whatsappHref = useMemo(
+    () => buildWhatsAppUrl(whatsappNumber, prefilledMessage),
+    [whatsappNumber, prefilledMessage]
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim() || !phone.trim()) return;
     setSubmitted(true);
+    window.open(whatsappHref, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -97,7 +149,7 @@ export function BookingModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={handleClose}
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#101722]/65 backdrop-blur-sm"
           />
 
           {/* Modal Sheet */}
@@ -106,243 +158,248 @@ export function BookingModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.96 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 w-full max-w-[580px] max-h-[90vh] overflow-y-auto rounded-[28px] bg-white p-6 sm:p-8 shadow-[0_40px_100px_-20px_rgba(0,0,0,0.4)]"
+            className="relative z-10 w-full max-w-[580px] max-h-[90vh] overflow-y-auto rounded-[28px] bg-white p-6 sm:p-8 shadow-[0_40px_100px_-20px_rgba(16,23,34,0.45)]"
           >
             <button
               type="button"
               onClick={handleClose}
               aria-label="Close booking enquiry"
-              className="absolute right-5 top-5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#F4F4F6] text-[#0A0A0C] transition-colors hover:bg-[#0A0A0C] hover:text-white"
+              className="absolute right-5 top-5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#F4F7FA] text-[#101722] transition-colors hover:bg-[#101722] hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
 
             {submitted ? (
               <div className="py-10 text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#E9F5EC] text-[#1D7E42]">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#087FE5]/12 text-[#087FE5]">
                   <CheckCircle2 className="h-8 w-8" />
                 </div>
-                <h3 className="mt-5 text-[24px] font-bold tracking-[-0.03em] text-[#0A0A0C]">
-                  Enquiry Received
+                <h3 className="mt-5 text-[24px] font-bold tracking-[-0.03em] text-[#101722]">
+                  Ready on WhatsApp
                 </h3>
-                <p className="mx-auto mt-2 max-w-[380px] text-[14px] leading-[1.6] text-[#68686F]">
-                  Thank you, <strong className="text-[#0A0A0C]">{fullName}</strong>.
-                  Our {city} desk has reserved a callback slot for your{" "}
-                  <strong className="text-[#0A0A0C]">{car.name}</strong> ({rentalDays}{" "}
-                  {rentalDays === 1 ? "day" : "days"}).
+                <p className="mx-auto mt-2 max-w-[390px] text-[14px] leading-[1.6] text-[#526071]">
+                  Thank you, <strong className="text-[#101722]">{fullName}</strong>.
+                  Your{" "}
+                  <strong className="text-[#101722]">{activeService.title}</strong>{" "}
+                  enquiry is routed to{" "}
+                  <strong className="text-[#087FE5] tabular-nums">
+                    +91 {displayPhone}
+                  </strong>
+                  .
                 </p>
 
-                <div className="mx-auto mt-6 max-w-[340px] rounded-2xl bg-[#F7F7F9] p-4 text-left text-[13px]">
-                  <div className="flex justify-between py-1">
-                    <span className="text-[#68686F]">Trip Type</span>
-                    <span className="font-semibold text-[#0A0A0C]">
-                      {withChauffeur ? "With Chauffeur" : "Self-Drive"}
-                    </span>
-                  </div>
-                  <div className="flex justify-between py-1">
-                    <span className="text-[#68686F]">Estimated Total</span>
-                    <span className="font-bold tabular-nums text-[#0A0A0C]">
-                      {formatINR(estimatedTotal)}
-                    </span>
-                  </div>
-                  <p className="mt-2 border-t border-[#E6E6EB] pt-2 text-[11px] text-[#8E8E95]">
-                    Demo estimate only — no payment has been charged.
-                  </p>
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#F5A000] px-7 py-3 text-[13.5px] font-bold text-[#101722] hover:bg-[#e09200]"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <span>Open WhatsApp Chat</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleClose}
+                    className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-[#E2E8F0] px-7 py-3 text-[13.5px] font-semibold text-[#101722] hover:bg-[#F4F7FA]"
+                  >
+                    Done
+                  </button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  className="mt-7 inline-flex cursor-pointer items-center justify-center rounded-xl bg-[#0A0A0C] px-8 py-3 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#1E1E22]"
-                >
-                  Done
-                </button>
               </div>
             ) : (
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#98989F]">
-                  BOOKING ENQUIRY
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#087FE5]">
+                  BIG TRAVEL BAZAR · PATNA
                 </p>
-                <h3 className="mt-1.5 text-[24px] font-bold tracking-[-0.03em] text-[#0A0A0C]">
-                  Reserve Your Ride
+                <h3 className="mt-1.5 text-[24px] font-bold tracking-[-0.03em] text-[#101722]">
+                  Book or Send Enquiry
                 </h3>
 
-                {/* Selected car mini-preview */}
-                <div className="mt-5 flex items-center gap-4 rounded-2xl bg-[#F7F7F9] p-3">
-                  <img
-                    src={car.image}
-                    alt={car.name}
-                    className="h-16 w-24 shrink-0 rounded-xl object-cover"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-medium text-[#7A7A82]">
-                      {car.brand} · {car.seats} Seats · {car.fuelType}
-                    </p>
-                    <p className="truncate text-[15px] font-bold text-[#0A0A0C]">
-                      {car.name}
-                    </p>
-                    <p className="text-[12.5px] font-semibold tabular-nums text-[#0A0A0C]">
-                      {formatINR(car.pricePerDay)}/day
-                    </p>
-                  </div>
+                {/* Service selector pills */}
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {TRAVEL_SERVICES.map((svc) => {
+                    const active = svc.id === selectedService;
+                    return (
+                      <button
+                        key={svc.id}
+                        type="button"
+                        onClick={() => setSelectedService(svc.id)}
+                        className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold transition-colors ${
+                          active
+                            ? "bg-[#087FE5] text-white"
+                            : "bg-[#F4F7FA] text-[#526071] hover:text-[#101722]"
+                        }`}
+                      >
+                        {svc.shortTitle}
+                      </button>
+                    );
+                  })}
                 </div>
 
-                <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-                  {/* Vehicle & City */}
-                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="mb-1.5 block text-[12px] font-semibold text-[#2A2A2E]">
-                        Select Vehicle
-                      </span>
-                      <select
-                        value={activeCarId}
-                        onChange={(e) => setSelectedCarId(e.target.value)}
-                        className="w-full rounded-xl border border-[#E5E5EA] bg-white px-3.5 py-2.5 text-[13.5px] text-[#0A0A0C] outline-none focus:border-[#0A0A0C]"
-                      >
-                        {RENTAL_CARS.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.shortName} ({formatINR(item.pricePerDay)}/day)
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-
-                    <label className="block">
-                      <span className="mb-1.5 flex items-center gap-1 text-[12px] font-semibold text-[#2A2A2E]">
-                        <MapPin className="h-3.5 w-3.5 text-[#7A7A82]" />
-                        Pickup City
-                      </span>
-                      <select
-                        value={city}
-                        onChange={(e) => setCity(e.target.value)}
-                        className="w-full rounded-xl border border-[#E5E5EA] bg-white px-3.5 py-2.5 text-[13.5px] text-[#0A0A0C] outline-none focus:border-[#0A0A0C]"
-                      >
-                        {PICKUP_CITIES.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                {/* Selected vehicle mini-preview when Cab Booking is active */}
+                {selectedService === "cab-booking" && (
+                  <div className="mt-4 flex items-center gap-4 rounded-2xl bg-[#F4F7FA] p-3">
+                    <img
+                      src={car.image}
+                      alt={car.name}
+                      className="h-16 w-24 shrink-0 rounded-xl object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-medium text-[#526071]">
+                        {car.brand} · {car.seatingLabel} · {car.category}
+                      </p>
+                      <p className="truncate text-[15px] font-bold text-[#101722]">
+                        {car.name}
+                      </p>
+                      <p className="text-[11.5px] font-semibold text-[#087FE5]">
+                        Cab Desk: {BUSINESS_INFO.cabPhone}
+                      </p>
+                    </div>
                   </div>
+                )}
+
+                <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
+                  {selectedService === "cab-booking" && (
+                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                      <label className="block">
+                        <span className="mb-1.5 block text-[12px] font-semibold text-[#101722]">
+                          Select Vehicle
+                        </span>
+                        <select
+                          value={activeCarId}
+                          onChange={(e) => setSelectedCarId(e.target.value)}
+                          className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[13.5px] text-[#101722] outline-none focus:border-[#087FE5]"
+                        >
+                          {RENTAL_CARS.map((item) => (
+                            <option key={item.id} value={item.id}>
+                              {item.name} ({item.seatingLabel})
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="block">
+                        <span className="mb-1.5 flex items-center gap-1 text-[12px] font-semibold text-[#101722]">
+                          <MapPin className="h-3.5 w-3.5 text-[#087FE5]" />
+                          Pickup Location
+                        </span>
+                        <select
+                          value={city}
+                          onChange={(e) => setCity(e.target.value)}
+                          className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[13.5px] text-[#101722] outline-none focus:border-[#087FE5]"
+                        >
+                          {PICKUP_CITIES.map((c) => (
+                            <option key={c} value={c}>
+                              {c}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                  )}
 
                   {/* Dates */}
                   <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                     <label className="block">
-                      <span className="mb-1.5 flex items-center gap-1 text-[12px] font-semibold text-[#2A2A2E]">
-                        <Calendar className="h-3.5 w-3.5 text-[#7A7A82]" />
-                        Pickup Date
+                      <span className="mb-1.5 flex items-center gap-1 text-[12px] font-semibold text-[#101722]">
+                        <Calendar className="h-3.5 w-3.5 text-[#087FE5]" />
+                        {selectedService === "passport-assistance"
+                          ? "Preferred Appointment Date"
+                          : "Travel / Pickup Date"}
                       </span>
                       <input
                         type="date"
-                        value={pickupDate}
-                        onChange={(e) => setPickupDate(e.target.value)}
+                        value={travelDate}
+                        onChange={(e) => setTravelDate(e.target.value)}
                         required
-                        className="w-full rounded-xl border border-[#E5E5EA] bg-white px-3.5 py-2.5 text-[13.5px] text-[#0A0A0C] outline-none focus:border-[#0A0A0C]"
+                        className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[13.5px] text-[#101722] outline-none focus:border-[#087FE5]"
                       />
                     </label>
 
-                    <label className="block">
-                      <span className="mb-1.5 flex items-center gap-1 text-[12px] font-semibold text-[#2A2A2E]">
-                        <Calendar className="h-3.5 w-3.5 text-[#7A7A82]" />
-                        Return Date
-                      </span>
-                      <input
-                        type="date"
-                        value={returnDate}
-                        min={pickupDate}
-                        onChange={(e) => setReturnDate(e.target.value)}
-                        required
-                        className="w-full rounded-xl border border-[#E5E5EA] bg-white px-3.5 py-2.5 text-[13.5px] text-[#0A0A0C] outline-none focus:border-[#0A0A0C]"
-                      />
-                    </label>
-                  </div>
-
-                  {/* Drive mode toggle */}
-                  <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#F4F4F6] p-1">
-                    <button
-                      type="button"
-                      onClick={() => setWithChauffeur(false)}
-                      className={`cursor-pointer rounded-lg py-2 text-[12.5px] font-semibold transition-all ${
-                        !withChauffeur
-                          ? "bg-white text-[#0A0A0C] shadow-sm"
-                          : "text-[#68686F] hover:text-[#0A0A0C]"
-                      }`}
-                    >
-                      Self-Drive
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setWithChauffeur(true)}
-                      className={`cursor-pointer rounded-lg py-2 text-[12.5px] font-semibold transition-all ${
-                        withChauffeur
-                          ? "bg-white text-[#0A0A0C] shadow-sm"
-                          : "text-[#68686F] hover:text-[#0A0A0C]"
-                      }`}
-                    >
-                      With Chauffeur (+{formatINR(car.chauffeurPerDay)}/day)
-                    </button>
+                    {selectedService !== "passport-assistance" && (
+                      <label className="block">
+                        <span className="mb-1.5 flex items-center gap-1 text-[12px] font-semibold text-[#101722]">
+                          <Calendar className="h-3.5 w-3.5 text-[#087FE5]" />
+                          Return Date
+                        </span>
+                        <input
+                          type="date"
+                          value={returnDate}
+                          min={travelDate}
+                          onChange={(e) => setReturnDate(e.target.value)}
+                          className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[13.5px] text-[#101722] outline-none focus:border-[#087FE5]"
+                        />
+                      </label>
+                    )}
                   </div>
 
                   {/* Contact fields */}
                   <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                     <label className="block">
-                      <span className="mb-1.5 flex items-center gap-1 text-[12px] font-semibold text-[#2A2A2E]">
-                        <User className="h-3.5 w-3.5 text-[#7A7A82]" />
+                      <span className="mb-1.5 flex items-center gap-1 text-[12px] font-semibold text-[#101722]">
+                        <User className="h-3.5 w-3.5 text-[#087FE5]" />
                         Full Name *
                       </span>
                       <input
                         type="text"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        placeholder="Aarav Sharma"
+                        placeholder="Your full name"
                         required
-                        className="w-full rounded-xl border border-[#E5E5EA] bg-white px-3.5 py-2.5 text-[13.5px] text-[#0A0A0C] placeholder:text-[#A0A0A8] outline-none focus:border-[#0A0A0C]"
+                        className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[13.5px] text-[#101722] placeholder:text-[#7C8999] outline-none focus:border-[#087FE5]"
                       />
                     </label>
                     <label className="block">
-                      <span className="mb-1.5 block text-[12px] font-semibold text-[#2A2A2E]">
+                      <span className="mb-1.5 block text-[12px] font-semibold text-[#101722]">
                         Phone Number *
                       </span>
                       <input
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        placeholder="+91 98XXX XXXXX"
+                        placeholder="+91 XXXXX XXXXX"
                         required
-                        className="w-full rounded-xl border border-[#E5E5EA] bg-white px-3.5 py-2.5 text-[13.5px] text-[#0A0A0C] placeholder:text-[#A0A0A8] outline-none focus:border-[#0A0A0C]"
+                        className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[13.5px] text-[#101722] placeholder:text-[#7C8999] outline-none focus:border-[#087FE5]"
                       />
                     </label>
                   </div>
 
                   <label className="block">
-                    <span className="mb-1.5 block text-[12px] font-semibold text-[#2A2A2E]">
-                      Email Address (Optional)
+                    <span className="mb-1.5 block text-[12px] font-semibold text-[#101722]">
+                      Destination / Route / Notes (Optional)
                     </span>
                     <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="aarav@example.in"
-                      className="w-full rounded-xl border border-[#E5E5EA] bg-white px-3.5 py-2.5 text-[13.5px] text-[#0A0A0C] placeholder:text-[#A0A0A8] outline-none focus:border-[#0A0A0C]"
+                      type="text"
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      placeholder={
+                        selectedService === "flight-booking"
+                          ? "e.g., Patna to Delhi, 2 passengers"
+                          : selectedService === "cab-booking"
+                          ? "e.g., Patna Airport to Bodh Gaya"
+                          : "Share any specific requirements"
+                      }
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[13.5px] text-[#101722] placeholder:text-[#7C8999] outline-none focus:border-[#087FE5]"
                     />
                   </label>
 
-                  {/* Live Estimate Summary */}
-                  <div className="flex items-center justify-between rounded-2xl bg-[#0A0A0C] px-5 py-4 text-white">
+                  {/* WhatsApp Desk Summary & Submit */}
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl bg-[#101722] px-5 py-4 text-white">
                     <div>
-                      <p className="text-[11px] uppercase tracking-[0.12em] text-white/60">
-                        Estimated ({rentalDays} {rentalDays === 1 ? "day" : "days"})
+                      <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#00B9F2]">
+                        {activeService.deskLabel}
                       </p>
-                      <p className="text-[22px] font-bold tabular-nums leading-tight">
-                        {formatINR(estimatedTotal)}
+                      <p className="text-[19px] font-bold tabular-nums leading-tight">
+                        +91 {displayPhone}
                       </p>
                     </div>
                     <button
                       type="submit"
-                      className="cursor-pointer rounded-xl bg-white px-5 py-2.5 text-[13px] font-bold text-[#0A0A0C] transition-colors hover:bg-[#EFEFF2]"
+                      className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#F5A000] px-5 py-2.5 text-[13px] font-bold text-[#101722] transition-colors hover:bg-[#e09200]"
                     >
-                      Send Enquiry
+                      <MessageCircle className="h-4 w-4" />
+                      <span>Send on WhatsApp</span>
                     </button>
                   </div>
                 </form>
