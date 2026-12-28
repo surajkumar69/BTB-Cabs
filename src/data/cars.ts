@@ -63,7 +63,7 @@ export const BUSINESS_INFO = {
   shortName: "BTB Cabs",
   city: "Patna",
   address: "1st Floor, Big Travel Bazar, Ramnagar Road, Near NIFT, Patna – 800001.",
-  email: "bigtavelbazar@gmail.com",
+  email: "bigtravelbazar@gmail.com",
   flightTourPhone: "7764882666",
   flightTourPhoneFormatted: "+91 7764882666",
   flightTourWhatsapp: "917764882666",

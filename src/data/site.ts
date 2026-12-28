@@ -4,7 +4,7 @@ export const BUSINESS_INFO = {
   city: "Patna, Bihar",
   address:
     "1st Floor, Big Travel Bazar, Ramnagar Road, Near NIFT, Patna – 800001.",
-  email: "bigtavelbazar@gmail.com",
+  email: "bigtravelbazar@gmail.com",
   flightTourPhone: "7764882666",
   flightTourWhatsapp: "917764882666",
   cabPhone: "9693136600",
