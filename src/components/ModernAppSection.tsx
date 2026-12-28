@@ -328,18 +328,13 @@ export function ModernAppSection({ onOpenBooking }: ModernAppSectionProps) {
             {TRAVEL_SERVICES.map((service) => {
               const Icon = SERVICE_ICONS[service.id];
               const isCab = service.id === "cab-booking";
-              const waUrl = buildWhatsAppUrl(
-                service.whatsapp,
-                service.whatsappMessage
-              );
 
               return (
-                <a
+                <button
                   key={service.id}
-                  href={waUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center gap-2.5 rounded-xl border border-[#E2E8F0] bg-[#F4F7FA]/75 px-3.5 py-2.5 transition-all hover:border-[#087FE5] hover:bg-white hover:shadow-[0_10px_24px_-12px_rgba(8,127,229,0.22)]"
+                  type="button"
+                  onClick={() => onOpenBooking(service.id)}
+                  className="group flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E2E8F0] bg-[#F4F7FA]/75 px-3.5 py-2.5 text-left transition-all hover:border-[#087FE5] hover:bg-white hover:shadow-[0_10px_24px_-12px_rgba(8,127,229,0.22)]"
                 >
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
@@ -355,10 +350,10 @@ export function ModernAppSection({ onOpenBooking }: ModernAppSectionProps) {
                       {service.title}
                     </p>
                     <p className="text-[10.5px] text-[#526071] tabular-nums truncate">
-                      WA: {service.phone}
+                      Enquire · {service.phone}
                     </p>
                   </div>
-                </a>
+                </button>
               );
             })}
           </div>

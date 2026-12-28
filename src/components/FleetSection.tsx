@@ -20,9 +20,11 @@ gsap.registerPlugin(ScrollTrigger);
 function Interactive3DCard({
   car,
   large = false,
+  onBookCar,
 }: {
   car: RentalCar;
   large?: boolean;
+  onBookCar?: (car: RentalCar) => void;
 }) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, hovered: false });
 
@@ -98,16 +100,28 @@ function Interactive3DCard({
           >
             {car.name}
           </Link>
-          <a
-            href={getCarWhatsAppUrl(car)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F5A000] px-2.5 py-1 text-[10.5px] font-bold text-[#101722] transition-colors hover:bg-[#087FE5] hover:text-white"
-            aria-label={`Book ${car.name} on WhatsApp`}
-          >
-            <MessageCircle className="h-3 w-3" />
-            <span>Book</span>
-          </a>
+          {onBookCar ? (
+            <button
+              type="button"
+              onClick={() => onBookCar(car)}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#F5A000] px-2.5 py-1 text-[10.5px] font-bold text-[#101722] transition-colors hover:bg-[#087FE5] hover:text-white"
+              aria-label={`Book ${car.name}`}
+            >
+              <MessageCircle className="h-3 w-3" />
+              <span>Book</span>
+            </button>
+          ) : (
+            <a
+              href={getCarWhatsAppUrl(car)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F5A000] px-2.5 py-1 text-[10.5px] font-bold text-[#101722] transition-colors hover:bg-[#087FE5] hover:text-white"
+              aria-label={`Book ${car.name} on WhatsApp`}
+            >
+              <MessageCircle className="h-3 w-3" />
+              <span>Book</span>
+            </a>
+          )}
         </div>
 
         <p className="mt-0.5 px-0.5 text-[11.5px] text-[#526071] truncate">
@@ -118,7 +132,11 @@ function Interactive3DCard({
   );
 }
 
-export function FleetSection() {
+export function FleetSection({
+  onBookCar,
+}: {
+  onBookCar?: (car: RentalCar) => void;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const [selectedCategory, setSelectedCategory] = useState<CarCategory>("All");
@@ -252,26 +270,26 @@ export function FleetSection() {
                 <div className="space-y-8">
                   <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                     {row1.map((car) => (
-                      <Interactive3DCard key={car.id} car={car} large />
+                      <Interactive3DCard key={car.id} car={car} large onBookCar={onBookCar} />
                     ))}
                   </div>
 
                   <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {row2.map((car) => (
-                      <Interactive3DCard key={car.id} car={car} />
+                      <Interactive3DCard key={car.id} car={car} onBookCar={onBookCar} />
                     ))}
                   </div>
 
                   <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {row3.map((car) => (
-                      <Interactive3DCard key={car.id} car={car} />
+                      <Interactive3DCard key={car.id} car={car} onBookCar={onBookCar} />
                     ))}
                   </div>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {filteredCars.map((car) => (
-                    <Interactive3DCard key={car.id} car={car} large />
+                    <Interactive3DCard key={car.id} car={car} large onBookCar={onBookCar} />
                   ))}
                 </div>
               )}
@@ -341,14 +359,24 @@ export function FleetSection() {
                           {car.airConditioning}
                         </td>
                         <td className="px-5 py-3.5 text-right">
-                          <a
-                            href={getCarWhatsAppUrl(car)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-full bg-[#F5A000] px-3 py-1 text-[11.5px] font-bold text-[#101722] hover:bg-[#e09200]"
-                          >
-                            WhatsApp
-                          </a>
+                          {onBookCar ? (
+                            <button
+                              type="button"
+                              onClick={() => onBookCar(car)}
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#F5A000] px-3 py-1 text-[11.5px] font-bold text-[#101722] hover:bg-[#e09200]"
+                            >
+                              Book
+                            </button>
+                          ) : (
+                            <a
+                              href={getCarWhatsAppUrl(car)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded-full bg-[#F5A000] px-3 py-1 text-[11.5px] font-bold text-[#101722] hover:bg-[#e09200]"
+                            >
+                              WhatsApp
+                            </a>
+                          )}
                         </td>
                         <td className="px-6 py-3.5 text-right">
                           <Link

@@ -14,8 +14,8 @@ interface HeroScene3DProps {
 }
 
 /**
- * Custom metallic-sheen studio cutout shader for seamless white-background
- * Indian vehicle renders inside Three.js WebGL with zero box artifacts.
+ * Custom metallic-sheen studio cutout shader for transparent PNG/WebP
+ * vehicle renders inside Three.js WebGL with zero background box artifacts.
  */
 const HERO_VERT = `
   varying vec2 vUv;
@@ -38,18 +38,32 @@ const HERO_FRAG = `
 
   void main() {
     vec4 tex = texture2D(uMap, vUv);
-    vec3 col = clamp((tex.rgb - 0.015) * 1.045, 0.0, 1.0);
-    float bodyMask = 1.0 - smoothstep(0.86, 0.985, dot(col, vec3(0.333)));
-    vec3 richBody = pow(col, vec3(1.16));
-    col = mix(col, richBody, bodyMask);
+    if (tex.a < 0.02) discard;
 
+    vec3 col = tex.rgb;
+    // Subtle metallic sheen sweep moving across bodywork with pointer / orbit
     float band = smoothstep(0.22, 0.0, abs(vUv.x - uSheenX));
-    col = clamp(col + band * uSheenStrength * bodyMask * vec3(0.95, 0.98, 1.0), 0.0, 1.0);
+    col = clamp(col + band * uSheenStrength * tex.a * vec3(0.95, 0.98, 1.0), 0.0, 1.0);
 
-    float feather = smoothstep(0.0, 0.05, vUv.x) * smoothstep(1.0, 0.95, vUv.x)
-                  * smoothstep(0.0, 0.06, vUv.y) * smoothstep(1.0, 0.94, vUv.y);
-    vec3 finalRgb = mix(vec3(1.0), col, feather * uOpacity);
-    gl_FragColor = vec4(finalRgb, 1.0);
+    gl_FragColor = vec4(col, tex.a * uOpacity);
+  }
+`;
+
+const ROUNDED_CARD_FRAG = `
+  uniform sampler2D uMap;
+  uniform float uRadius;
+  uniform float uAspect;
+  varying vec2 vUv;
+
+  void main() {
+    vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
+    vec2 b = vec2(uAspect * 0.5, 0.5) - uRadius;
+    vec2 d = abs(p) - b;
+    float dist = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - uRadius;
+    float alpha = 1.0 - smoothstep(-0.004, 0.004, dist);
+    if (alpha < 0.01) discard;
+    vec4 tex = texture2D(uMap, vUv);
+    gl_FragColor = vec4(tex.rgb, alpha);
   }
 `;
 
@@ -69,8 +83,8 @@ function useSoftShadowTexture() {
         size / 2,
         size * 0.48
       );
-      grad.addColorStop(0, "rgba(16, 23, 34, 0.24)");
-      grad.addColorStop(0.45, "rgba(16, 23, 34, 0.11)");
+      grad.addColorStop(0, "rgba(16, 23, 34, 0.28)");
+      grad.addColorStop(0.48, "rgba(16, 23, 34, 0.12)");
       grad.addColorStop(1, "rgba(16, 23, 34, 0)");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, size, size);
@@ -80,24 +94,6 @@ function useSoftShadowTexture() {
     return tex;
   }, []);
 }
-
-const ROUNDED_CARD_FRAG = `
-  uniform sampler2D uMap;
-  uniform float uRadius;
-  uniform float uAspect;
-  varying vec2 vUv;
-
-  void main() {
-    vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
-    vec2 b = vec2(uAspect * 0.5, 0.5) - uRadius;
-    vec2 d = abs(p) - b;
-    float dist = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - uRadius;
-    float alpha = 1.0 - smoothstep(-0.004, 0.004, dist);
-    if (alpha < 0.01) discard;
-    vec4 tex = texture2D(uMap, vUv);
-    gl_FragColor = vec4(tex.rgb, alpha);
-  }
-`;
 
 function VehicleStageMesh({
   imageUrl,
@@ -123,11 +119,20 @@ function VehicleStageMesh({
     () => ({
       uMap: { value: texture },
       uSheenX: { value: 0.5 },
-      uSheenStrength: { value: 0.09 },
+      uSheenStrength: { value: 0.085 },
       uOpacity: { value: 1.0 },
     }),
     [texture]
   );
+
+  // Preserve exact aspect ratio of the transparent cutout so proportions are never distorted
+  const planeDims = useMemo(() => {
+    const img = texture.image as HTMLImageElement | undefined;
+    const aspect =
+      img && img.width > 0 && img.height > 0 ? img.width / img.height : 1.84;
+    const width = isCutout ? 4.95 : 4.85;
+    return [width, width / aspect] as [number, number];
+  }, [texture, isCutout]);
 
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -142,8 +147,8 @@ function VehicleStageMesh({
     const suspensionPitch = (1 - eased) * -0.045;
 
     if (groupRef.current) {
-      const baseX = isCutout ? 0.42 : 0.9;
-      const baseY = isCutout ? -0.22 : 0.02;
+      const baseX = isCutout ? 1.15 : 0.9;
+      const baseY = isCutout ? -0.18 : 0.02;
 
       groupRef.current.position.x = THREE.MathUtils.lerp(
         groupRef.current.position.x,
@@ -194,18 +199,17 @@ function VehicleStageMesh({
   if (!isCutout) {
     return (
       <group ref={groupRef} renderOrder={4}>
-        {/* Soft ambient shadow behind floating 3D showroom card */}
         <mesh position={[0.18, -1.62, -0.15]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2}>
           <planeGeometry args={[5.4, 1.9]} />
           <meshBasicMaterial map={shadowTexture} transparent depthWrite={false} opacity={0.85} />
         </mesh>
         <mesh ref={meshRef} position={[0.1, 0.0, 0.1]} renderOrder={5}>
-          <planeGeometry args={[4.85, 2.73, 32, 1]} />
+          <planeGeometry args={[planeDims[0], planeDims[1], 32, 1]} />
           <shaderMaterial
             uniforms={{
               uMap: { value: texture },
               uRadius: { value: 0.065 },
-              uAspect: { value: 4.85 / 2.73 },
+              uAspect: { value: planeDims[0] / planeDims[1] },
             }}
             vertexShader={HERO_VERT}
             fragmentShader={ROUNDED_CARD_FRAG}
@@ -218,28 +222,24 @@ function VehicleStageMesh({
 
   return (
     <group ref={groupRef} renderOrder={4}>
+      {/* Soft grounded contact shadow beneath transparent vehicle tires */}
       <mesh
         ref={shadowRef}
-        position={[0.78, -1.03, -0.05]}
+        position={[0.05, -planeDims[1] * 0.46, -0.05]}
         rotation={[-Math.PI / 2, 0, 0]}
         renderOrder={2}
       >
-        <planeGeometry args={[5.2, 1.85]} />
-        <meshBasicMaterial map={shadowTexture} transparent depthWrite={false} opacity={0.9} />
+        <planeGeometry args={[planeDims[0] * 1.04, 1.85]} />
+        <meshBasicMaterial map={shadowTexture} transparent depthWrite={false} opacity={0.95} />
       </mesh>
 
-      <mesh
-        ref={meshRef}
-        scale={[1.08, 1.08, 1]}
-        renderOrder={5}
-      >
-        <planeGeometry args={[7.4, 4.16, 48, 1]} />
+      {/* True transparent PNG/WebP car cutout over orbital rings */}
+      <mesh ref={meshRef} renderOrder={5}>
+        <planeGeometry args={[planeDims[0], planeDims[1], 48, 1]} />
         <shaderMaterial
           uniforms={uniforms}
           vertexShader={HERO_VERT}
           fragmentShader={HERO_FRAG}
-          blending={THREE.MultiplyBlending}
-          premultipliedAlpha
           transparent
           depthWrite={false}
         />
@@ -362,7 +362,6 @@ function ShowroomEnvironment({
 
   return (
     <group ref={rigRef} renderOrder={1}>
-      {/* Concentric thin orbital radar rings in finalized brand colours */}
       <mesh ref={ringARef} position={[0.65, 1.0, -1.4]}>
         <ringGeometry args={[1.48, 1.505, 128]} />
         <meshBasicMaterial color="#087FE5" transparent opacity={0.18} side={THREE.DoubleSide} />
@@ -376,18 +375,15 @@ function ShowroomEnvironment({
         <meshBasicMaterial color="#101722" transparent opacity={0.08} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Live radar signal pulse ripple in Accent Orange */}
       <mesh ref={pulseRef} position={[0.42, 2.02, -1.05]}>
         <ringGeometry args={[0.16, 0.185, 64]} />
         <meshBasicMaterial color="#F5A000" transparent opacity={0.28} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Crisp geometric route lines */}
       <lineSegments geometry={routeGeometry}>
         <lineBasicMaterial color="#087FE5" transparent opacity={0.14} />
       </lineSegments>
 
-      {/* Hollow orbital location rings */}
       {nodes.map((d, i) => (
         <group key={i} position={[d.x, d.y, d.z]}>
           <mesh>
@@ -410,12 +406,10 @@ function ShowroomEnvironment({
         </group>
       ))}
 
-      {/* Subtle ambient depth particles */}
       <points ref={dotsRef} geometry={particleGeo}>
         <pointsMaterial color="#087FE5" size={0.028} transparent opacity={0.18} sizeAttenuation />
       </points>
 
-      {/* Subtle floating metallic GPS navigation cursor marker in Accent Orange */}
       <group ref={markerRef} position={[-0.08, 1.05, 0.25]} renderOrder={6}>
         <mesh>
           <coneGeometry args={[0.075, 0.17, 3]} />

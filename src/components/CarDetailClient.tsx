@@ -94,7 +94,7 @@ export function CarDetailClient({ car, relatedCars }: CarDetailClientProps) {
                     alt={car.name}
                     className={`w-full aspect-[16/10] ${
                       activeView === "profile"
-                        ? "object-contain mix-blend-multiply scale-110"
+                        ? "object-contain scale-105"
                         : "object-cover"
                     }`}
                   />
@@ -140,7 +140,7 @@ export function CarDetailClient({ car, relatedCars }: CarDetailClientProps) {
                     <img
                       src={car.heroImage}
                       alt={`${car.name} side profile`}
-                      className="h-14 w-28 object-contain mix-blend-multiply"
+                      className="h-14 w-28 object-contain"
                     />
                   </button>
                 )}

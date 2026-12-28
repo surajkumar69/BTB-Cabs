@@ -30,7 +30,7 @@ export function HomeClient() {
       <main>
         <HeroSection />
         <ModernAppSection onOpenBooking={(svc) => openBooking(svc ?? "flight-booking")} />
-        <FleetSection />
+        <FleetSection onBookCar={(car) => openBooking("cab-booking", car)} />
         <FeaturesSection />
         <CTASection onOpenBooking={() => openBooking("flight-booking")} />
       </main>

@@ -182,6 +182,7 @@ export const RENTAL_CARS: RentalCar[] = [
     airConditioning: "Dual-Zone Auto AC + Rear Vents",
     luggageCapacity: "Generous expandable boot",
     image: "/images/cars/innova-hycross.jpg",
+    heroImage: "/images/cars/innova-hycross-cutout.webp",
     tagline: "Flagship executive MPV comfort for long-distance journeys",
     description:
       "Experience whisper-quiet refinement and spacious SUV-inspired styling in the Toyota Innova Hycross. Ideal for corporate travel, VIP airport pickups in Patna, and relaxed family outstation tours.",
