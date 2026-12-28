@@ -11,6 +11,8 @@ export const BUSINESS_INFO = {
   cabWhatsapp: "919693136600",
   mapUrl:
     "https://www.google.com/maps/search/?api=1&query=Ramnagar+Road+Near+NIFT+Patna+800001",
+  facebookUrl: "https://www.facebook.com/bigtravelbazarbtb",
+  instagramUrl: "https://www.instagram.com/bigtravelbazarbtb/",
   mainLogo: "/images/big-travel-bazar-logo-transparent.png",
   cabLogo: "/images/btb-cabs-logo-transparent.png",
 } as const;
