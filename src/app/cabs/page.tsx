@@ -27,7 +27,7 @@ export default function CabsPage() {
           <div className="mx-auto max-w-[1280px] px-5 py-14 md:px-10 md:py-20">
             <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
               <div className="max-w-[650px]">
-                <BrandLogo variant="cabs" height={128} />
+                <BrandLogo variant="cabs" height={96} />
                 <h1 className="mt-5 text-[clamp(2.2rem,4.2vw,3.4rem)] font-bold leading-[1.08] tracking-[-0.03em]">
                   Reliable Cab Booking with{" "}
                   <span className="text-[#00B9F2]">BTB</span>{" "}

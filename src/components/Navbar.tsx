@@ -38,8 +38,7 @@ export function Navbar() {
           >
             <BrandLogo
               variant={isCabsRoute ? "cabs" : "main"}
-              height={78}
-              className="rounded-md"
+              height={58}
             />
           </Link>
 

@@ -57,7 +57,7 @@ export function CarDetailClient({ car, relatedCars }: CarDetailClientProps) {
               <ArrowLeft className="h-4 w-4" />
               <span>Back to BTB Cabs Fleet</span>
             </Link>
-            <BrandLogo variant="cabs" height={84} framed />
+            <BrandLogo variant="cabs" height={60} />
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">

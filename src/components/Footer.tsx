@@ -29,7 +29,7 @@ export function Footer() {
           {/* Brand Column */}
           <div className="md:col-span-4 space-y-4">
             <Link href="/" className="inline-block" aria-label="BIG TRAVEL BAZAR">
-              <BrandLogo variant="main" height={110} />
+              <BrandLogo variant="main" height={76} />
             </Link>
             <p className="text-[13.5px] leading-[1.65] text-white/75 max-w-[340px]">
               Your trusted Patna travel partner for Flight Booking, Hotel Booking,
