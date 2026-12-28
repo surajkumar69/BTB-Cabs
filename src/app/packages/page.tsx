@@ -22,7 +22,7 @@ export default function PackagesPage() {
     <div className="min-h-screen bg-[#F4F7FA]">
       <Navbar />
 
-      <main className="pt-[76px]">
+      <main className="pt-[92px]">
         <section className="relative overflow-hidden bg-[#101722] text-white">
           <img
             src="/images/destinations/hero-travel.jpg"

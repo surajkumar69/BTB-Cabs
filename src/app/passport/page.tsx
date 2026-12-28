@@ -21,7 +21,7 @@ export default function PassportPage() {
     <div className="min-h-screen bg-[#F4F7FA]">
       <Navbar />
 
-      <main className="pt-[76px]">
+      <main className="pt-[92px]">
         <section className="bg-[#101722] text-white">
           <div className="mx-auto max-w-[1280px] px-5 py-16 md:px-10 md:py-22">
             <span className="inline-flex items-center gap-2 rounded-full bg-[#087FE5]/25 px-3.5 py-1 text-[11.5px] font-bold uppercase tracking-[0.12em] text-[#00B9F2]">

@@ -61,7 +61,7 @@ export function TravelHomeClient() {
     <div className="min-h-screen bg-[#FFFFFF] text-[#101722]">
       <Navbar />
 
-      <main className="pt-[76px]">
+      <main className="pt-[92px]">
         {/* 1. CINEMATIC FULL-WIDTH TRAVEL HERO */}
         <section className="relative flex min-h-[min(88svh,760px)] items-center overflow-hidden bg-[#101722] text-white">
           <img

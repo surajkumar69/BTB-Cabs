@@ -29,7 +29,7 @@ export function Navbar() {
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-[#101722]/96 backdrop-blur-xl shadow-[0_6px_24px_rgba(16,23,34,0.28)]">
-        <div className="mx-auto flex h-[76px] max-w-[1280px] items-center justify-between gap-4 px-5 md:px-10">
+        <div className="mx-auto flex h-[92px] max-w-[1280px] items-center justify-between gap-4 px-5 md:px-10">
           {/* Original uploaded logo (main or BTB Cabs on cab routes) */}
           <Link
             href={isCabsRoute ? "/cabs" : "/"}
@@ -38,7 +38,7 @@ export function Navbar() {
           >
             <BrandLogo
               variant={isCabsRoute ? "cabs" : "main"}
-              height={46}
+              height={78}
               className="rounded-md"
             />
           </Link>
@@ -110,7 +110,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed inset-x-0 top-[76px] z-40 border-b border-white/10 bg-[#101722] px-6 py-6 shadow-2xl lg:hidden"
+            className="fixed inset-x-0 top-[92px] z-40 border-b border-white/10 bg-[#101722] px-6 py-6 shadow-2xl lg:hidden"
           >
             <nav className="flex flex-col gap-3" aria-label="Mobile navigation">
               {MAIN_NAV_LINKS.map((item) => {

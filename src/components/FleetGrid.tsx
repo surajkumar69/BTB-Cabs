@@ -32,7 +32,7 @@ export function FleetGrid({
     <div>
       {showHeader && (
         <div className="mb-10 flex flex-col items-center gap-5 text-center">
-          <BrandLogo variant="cabs" height={58} framed />
+          <BrandLogo variant="cabs" height={116} framed />
           <div>
             <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-[#087FE5]">
               BTB CABS · PATNA FLEET

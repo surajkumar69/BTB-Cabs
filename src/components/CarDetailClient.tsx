@@ -47,7 +47,7 @@ export function CarDetailClient({ car, relatedCars }: CarDetailClientProps) {
     <div className="min-h-screen bg-[#F4F7FA]">
       <Navbar />
 
-      <main className="pt-[104px] pb-20">
+      <main className="pt-[120px] pb-20">
         <div className="mx-auto max-w-[1280px] px-5 md:px-10">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Link
@@ -57,7 +57,7 @@ export function CarDetailClient({ car, relatedCars }: CarDetailClientProps) {
               <ArrowLeft className="h-4 w-4" />
               <span>Back to BTB Cabs Fleet</span>
             </Link>
-            <BrandLogo variant="cabs" height={42} framed />
+            <BrandLogo variant="cabs" height={84} framed />
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">

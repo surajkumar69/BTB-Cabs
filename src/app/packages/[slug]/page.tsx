@@ -50,7 +50,7 @@ export default async function PackageDetailPage({ params }: PageProps) {
     <div className="min-h-screen bg-[#F4F7FA]">
       <Navbar />
 
-      <main className="pt-[76px]">
+      <main className="pt-[92px]">
         {/* Hero */}
         <section className="relative overflow-hidden bg-[#101722] text-white">
           <img
