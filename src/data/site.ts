@@ -32,6 +32,7 @@ export interface SiteService {
   title: string;
   shortTitle: string;
   href: string;
+  image: string;
   description: string;
   phone: string;
   whatsapp: string;
@@ -45,6 +46,7 @@ export const SITE_SERVICES: SiteService[] = [
     title: "Flight Booking",
     shortTitle: "Flights",
     href: "/flights",
+    image: "/images/services/flight-booking.jpg",
     description:
       "Domestic and international air ticket enquiries with quick assistance and transparent fare quotes on WhatsApp.",
     phone: BUSINESS_INFO.flightTourPhone,
@@ -58,6 +60,7 @@ export const SITE_SERVICES: SiteService[] = [
     title: "Hotel Booking",
     shortTitle: "Hotels",
     href: "/hotels",
+    image: "/images/services/hotel-booking.jpg",
     description:
       "Stays ranging from comfortable budget hotels to premium resorts tailored to your travel dates and preference.",
     phone: BUSINESS_INFO.flightTourPhone,
@@ -71,6 +74,7 @@ export const SITE_SERVICES: SiteService[] = [
     title: "Tour Packages",
     shortTitle: "Packages",
     href: "/packages",
+    image: "/images/destinations/kashmir.jpg",
     description:
       "Domestic and international holiday packages customized for families, couples, groups, and pilgrimages.",
     phone: BUSINESS_INFO.flightTourPhone,
@@ -84,6 +88,7 @@ export const SITE_SERVICES: SiteService[] = [
     title: "Cab Booking",
     shortTitle: "Cabs",
     href: "/cabs",
+    image: "/images/cars/innova-hycross.jpg",
     description:
       "Local Patna rides, airport transfers, weddings, and outstation travel powered by our BTB Cabs fleet.",
     phone: BUSINESS_INFO.cabPhone,
@@ -97,6 +102,7 @@ export const SITE_SERVICES: SiteService[] = [
     title: "Passport Assistance",
     shortTitle: "Passport",
     href: "/passport",
+    image: "/images/services/passport-assistance.jpg",
     description:
       "Guided help for new passport applications, renewals, and document checklists at our Patna office.",
     phone: BUSINESS_INFO.flightTourPhone,

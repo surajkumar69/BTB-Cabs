@@ -119,7 +119,7 @@ export function TravelHomeClient() {
 
         {/* 2. OUR SERVICES QUICK STRIP */}
         <section className="relative z-20 -mt-10 mx-auto max-w-[1280px] px-5 md:px-10">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {SITE_SERVICES.map((svc) => {
               const Icon = SERVICE_ICONS[svc.id] ?? Compass;
               const isCab = svc.id === "cab-booking";
@@ -127,28 +127,38 @@ export function TravelHomeClient() {
                 <Link
                   key={svc.id}
                   href={svc.href}
-                  className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_18px_40px_-24px_rgba(16,23,34,0.28)] transition-all duration-300 hover:-translate-y-1 hover:border-[#087FE5]"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_18px_40px_-24px_rgba(16,23,34,0.28)] transition-all duration-300 hover:-translate-y-1 hover:border-[#087FE5]"
                 >
-                  <div>
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F4F7FA]">
+                    <img
+                      src={svc.image}
+                      alt={svc.title}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
                     <span
-                      className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${
+                      className={`absolute left-3 bottom-3 inline-flex h-9 w-9 items-center justify-center rounded-xl shadow-md backdrop-blur-sm ${
                         isCab
-                          ? "bg-[#F5A000]/20 text-[#101722]"
-                          : "bg-[#087FE5]/12 text-[#087FE5]"
+                          ? "bg-[#F5A000] text-[#101722]"
+                          : "bg-[#087FE5] text-white"
                       }`}
                     >
-                      <Icon className="h-5 w-5" />
+                      <Icon className="h-4.5 w-4.5" />
                     </span>
-                    <h2 className="mt-3.5 text-[15.5px] font-bold text-[#101722] group-hover:text-[#087FE5]">
-                      {svc.title}
-                    </h2>
-                    <p className="mt-1 text-[12.5px] leading-[1.5] text-[#526071]">
-                      {svc.description}
-                    </p>
                   </div>
-                  <span className="mt-3 inline-flex items-center gap-1 text-[12px] font-bold text-[#087FE5]">
-                    Open Page <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
+                  <div className="flex flex-1 flex-col justify-between p-4">
+                    <div>
+                      <h2 className="text-[15.5px] font-bold text-[#101722] group-hover:text-[#087FE5]">
+                        {svc.title}
+                      </h2>
+                      <p className="mt-1 text-[12.5px] leading-[1.5] text-[#526071]">
+                        {svc.description}
+                      </p>
+                    </div>
+                    <span className="mt-3 inline-flex items-center gap-1 text-[12px] font-bold text-[#087FE5]">
+                      Open Page <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
                 </Link>
               );
             })}
@@ -236,7 +246,7 @@ export function TravelHomeClient() {
             {/* Flight Booking */}
             <div className="group relative overflow-hidden rounded-3xl bg-[#101722] text-white shadow-[0_24px_56px_-26px_rgba(16,23,34,0.4)]">
               <img
-                src="/images/destinations/hero-travel.jpg"
+                src="/images/services/flight-booking.jpg"
                 alt="Flight Booking"
                 className="absolute inset-0 h-full w-full object-cover opacity-35 transition-transform duration-700 group-hover:scale-105"
                 loading="lazy"
@@ -281,7 +291,7 @@ export function TravelHomeClient() {
             {/* Hotel Booking */}
             <div className="group relative overflow-hidden rounded-3xl bg-[#101722] text-white shadow-[0_24px_56px_-26px_rgba(16,23,34,0.4)]">
               <img
-                src="/images/destinations/dubai.jpg"
+                src="/images/services/hotel-booking.jpg"
                 alt="Hotel Booking"
                 className="absolute inset-0 h-full w-full object-cover opacity-35 transition-transform duration-700 group-hover:scale-105"
                 loading="lazy"

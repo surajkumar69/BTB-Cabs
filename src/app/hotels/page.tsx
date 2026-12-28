@@ -24,8 +24,8 @@ export default function HotelsPage() {
       <main className="pt-[92px]">
         <section className="relative overflow-hidden bg-[#101722] text-white">
           <img
-            src="/images/destinations/dubai.jpg"
-            alt="Modern city hotels and waterfront skyline at twilight"
+            src="/images/services/hotel-booking.jpg"
+            alt="Luxury beachfront resort with glowing infinity pool at sunset"
             className="absolute inset-0 h-full w-full object-cover opacity-35"
           />
           <div className="relative z-10 mx-auto max-w-[1280px] px-5 py-16 md:px-10 md:py-24">

@@ -26,8 +26,8 @@ export default function FlightsPage() {
         {/* Hero Banner */}
         <section className="relative overflow-hidden bg-[#101722] text-white">
           <img
-            src="/images/destinations/hero-travel.jpg"
-            alt="Commercial airplane flying over blue coastal horizon"
+            src="/images/services/flight-booking.jpg"
+            alt="Commercial airplane flying above sunlit clouds"
             className="absolute inset-0 h-full w-full object-cover opacity-35"
           />
           <div className="relative z-10 mx-auto max-w-[1280px] px-5 py-16 md:px-10 md:py-24">
