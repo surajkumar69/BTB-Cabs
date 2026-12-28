@@ -11,9 +11,10 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "BIG TRAVEL BAZAR — Flight, Hotel, Tour, Cab Booking & Passport Assistance in Patna",
+  title:
+    "BIG TRAVEL BAZAR — Flights, Hotels, Tour Packages, Passport Assistance & BTB Cabs | Patna",
   description:
-    "Explore the world with BIG TRAVEL BAZAR, Patna. Book flights, hotels, customized tour packages, passport assistance (7764882666), and reliable cabs including Innova Hycross, Crysta, Fortuner, Tempo Traveller & more (9693136600).",
+    "Explore the World with BIG TRAVEL BAZAR, Patna, Bihar. Book flights, hotels, domestic & international tour packages, passport assistance (7764882666), and BTB Cabs (9693136600).",
 };
 
 export default function RootLayout({
@@ -22,10 +23,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${plusJakartaSans.variable} antialiased`}
-    >
+    <html lang="en" className={`${plusJakartaSans.variable} antialiased`}>
       <body className="min-h-screen bg-[#FFFFFF] text-[#101722] font-sans overflow-x-hidden selection:bg-[#087FE5] selection:text-white">
         <SmoothScrollProvider>{children}</SmoothScrollProvider>
       </body>

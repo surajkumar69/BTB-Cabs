@@ -1,5 +1,5 @@
-import { HomeClient } from "@/components/HomeClient";
+import { TravelHomeClient } from "@/components/TravelHomeClient";
 
 export default function HomePage() {
-  return <HomeClient />;
+  return <TravelHomeClient />;
 }
