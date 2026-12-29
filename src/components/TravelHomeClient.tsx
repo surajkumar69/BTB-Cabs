@@ -25,6 +25,7 @@ import {
 import { TOUR_PACKAGES } from "@/data/packages";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
+import { HeroBackgroundSlider } from "./HeroBackgroundSlider";
 import { PackageCard } from "./PackageCard";
 import { FleetGrid } from "./FleetGrid";
 
@@ -64,14 +65,9 @@ export function TravelHomeClient() {
       <main className="pt-[92px]">
         {/* 1. CINEMATIC FULL-WIDTH TRAVEL HERO */}
         <section className="relative flex min-h-[min(88svh,760px)] items-center overflow-hidden bg-[#101722] text-white">
-          <img
-            src="/images/destinations/hero-travel.jpg"
-            alt="Panoramic coastal travel destination"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#101722]/92 via-[#101722]/70 to-[#101722]/25" />
+          <HeroBackgroundSlider />
 
-          <div className="relative z-10 mx-auto w-full max-w-[1280px] px-5 py-20 md:px-10">
+          <div className="relative z-10 mx-auto w-full max-w-[1280px] px-5 pt-20 pb-24 md:px-10 md:py-20">
             <motion.div
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
